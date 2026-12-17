@@ -50,12 +50,18 @@
             border-radius: 20px;
             margin: 2px;
         }
+        .tip-text {
+            text-align: center;
+            font-size: 12px;
+            color: #d6cbb8;
+            margin: 0 0 12px 0;
+        }
         .category-nav {
             display: flex;
             gap: 8px;
             overflow-x: auto;
             padding-bottom: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             scrollbar-width: none;
         }
         .category-nav::-webkit-scrollbar { display: none; }
@@ -91,7 +97,7 @@
         .menu-item {
             background: #1d1814;
             border: 1px solid #382e24;
-            padding: 12px 14px;
+            padding: 10px 12px;
             margin-bottom: 9px;
             border-radius: 12px;
             display: flex;
@@ -103,11 +109,27 @@
             opacity: 0.5;
             border-color: #3a2323;
         }
+        .item-click {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .item-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #5c4623;
+            flex-shrink: 0;
+        }
         .item-info h3 { margin: 0 0 3px 0; font-size: 15px; color: #fff8e7; }
         .item-info span { color: #81c784; font-weight: bold; font-size: 14px; }
         .item-info small { display: block; color: #e57373; font-size: 11px; margin-top: 2px; }
+        .tap-hint { color: #d4af37 !important; font-size: 11px; }
 
-        .qty-box { display: flex; align-items: center; gap: 10px; }
+        .qty-box { display: flex; align-items: center; gap: 8px; }
         .qty-box button {
             background: #d4af37;
             color: #12100e;
@@ -170,6 +192,64 @@
             cursor: pointer;
             white-space: nowrap;
         }
+
+        /* Photo Popup Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #1d1814;
+            border: 1.5px solid #d4af37;
+            border-radius: 16px;
+            max-width: 360px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            border: 1px solid #d4af37;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .modal-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+        .modal-body { padding: 16px; }
+        .modal-body h2 { margin: 0 0 6px 0; color: #ffd700; font-size: 20px; }
+        .modal-body .m-price { color: #81c784; font-size: 18px; font-weight: bold; margin-bottom: 14px; }
+        .modal-qty { display: flex; justify-content: center; align-items: center; gap: 16px; }
+        .modal-qty button {
+            background: #d4af37;
+            color: #12100e;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-qty b { font-size: 18px; min-width: 24px; color: #fff; }
     </style>
 </head>
 <body>
@@ -185,6 +265,8 @@
         <span class="badge">PURE VEG</span>
         <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
+
+    <p class="tip-text">💡 किसी भी आइटम के नाम या फोटो पर टैप करके बड़ी फोटो देखें</p>
 
     <div class="category-nav" id="catNav"></div>
     <div id="menu"></div>
@@ -205,16 +287,34 @@
         <button class="order-btn" onclick="sendWhatsApp()">📲 Order on WhatsApp</button>
     </div>
 
+    <!-- Photo Popup Modal -->
+    <div class="modal-overlay" id="photoModal" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <img id="modalImg" src="" alt="Food Photo">
+            <div class="modal-body">
+                <h2 id="modalName"></h2>
+                <div class="m-price">₹<span id="modalPrice"></span></div>
+                <div class="modal-qty" id="modalQtyWrap">
+                    <button onclick="updateQty(currentModalId, -1)">-</button>
+                    <b id="modalQtyVal">0</b>
+                    <button onclick="updateQty(currentModalId, 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // WhatsApp Number (91 ke saath, bina space ya + ke)
-        // Agar 9610752901 par order chahiye to neeche "919610752901" kar dein
-        const CAFE_WHATSAPP = "919610752901";
+        // Cafe wale ke number ke liye "919610752901" kar sakte hain
+        const CAFE_WHATSAPP = "918690892904";
 
         const menuData = [
             {
                 id: "pizza",
                 category: "🍕 पिज़्ज़ा (Pizza)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80",
                 items: [
                     { name: "वेज पिज़्ज़ा", price: 150 },
                     { name: "ऑनियन पिज़्ज़ा", price: 170 },
@@ -237,6 +337,7 @@
                 id: "sandwich",
                 category: "🥪 सैंडविच (Sandwich)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80",
                 items: [
                     { name: "ग्रिल सैंडविच", price: 100 },
                     { name: "कॉर्न सैंडविच", price: 130 },
@@ -254,6 +355,7 @@
                 id: "burger",
                 category: "🍔 बर्गर (Burger)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80",
                 items: [
                     { name: "वेज बर्गर", price: 100 },
                     { name: "ऑनियन बर्गर", price: 130 },
@@ -270,6 +372,7 @@
                 id: "fries",
                 category: "🍟 फ्रेंच फ्राइज़ (French Fries)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80",
                 items: [
                     { name: "फ्रेंच फ्राइज", price: 150 },
                     { name: "मसाला फ्राइज", price: 170 },
@@ -285,6 +388,7 @@
                 id: "maggi",
                 category: "🍜 मैगी (Maggi)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80",
                 items: [
                     { name: "प्लेन मैगी", price: 100 },
                     { name: "वेज मैगी", price: 120 },
@@ -298,6 +402,7 @@
                 id: "noodles",
                 category: "🍝 नूडल्स (Noodles)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&q=80",
                 items: [
                     { name: "वेज चाउमीन", price: 100 },
                     { name: "हक्का नूडल्स", price: 130 },
@@ -311,6 +416,7 @@
                 id: "momos",
                 category: "🥟 मोमोज़ (Momos)",
                 available: false,
+                img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&q=80",
                 items: [
                     { name: "वेज मोमोज़", price: 100 },
                     { name: "फ्राइड मोमोज़", price: 120 },
@@ -326,6 +432,7 @@
                 id: "manchurian",
                 category: "🥣 मंचूरियन (Manchurian)",
                 available: false,
+                img: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&q=80",
                 items: [
                     { name: "वेज मंचूरियन", price: 100 },
                     { name: "मंचूरियन ड्राई", price: 120 },
@@ -339,6 +446,7 @@
                 id: "shakes",
                 category: "🥤 शेक (Shakes)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80",
                 items: [
                     { name: "मैंगो शेक", price: 80 },
                     { name: "पाइनएप्पल शेक", price: 80 },
@@ -364,6 +472,7 @@
                 id: "juice",
                 category: "🧃 जूस (Juice)",
                 available: true,
+                img: "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600&q=80",
                 items: [
                     { name: "गन्ने का रस (छोटा)", price: 20 },
                     { name: "गन्ने का रस (मध्यम)", price: 30 },
@@ -380,6 +489,7 @@
                 id: "tea_coffee",
                 category: "☕ चाय और कॉफी",
                 available: true,
+                img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&q=80",
                 items: [
                     { name: "चाय (छोटा)", price: 10 },
                     { name: "चाय (मध्यम)", price: 15 },
@@ -395,6 +505,7 @@
         const menuDiv = document.getElementById("menu");
         const navDiv = document.getElementById("catNav");
         let itemId = 0;
+        let currentModalId = null;
 
         menuData.forEach(group => {
             const navLink = document.createElement("a");
@@ -412,17 +523,22 @@
 
             group.items.forEach(item => {
                 const currentId = itemId++;
+                const photoUrl = item.img || group.img;
                 if (group.available) {
-                    cart[currentId] = { name: item.name, price: item.price, qty: 0 };
+                    cart[currentId] = { name: item.name, price: item.price, qty: 0, img: photoUrl };
                 }
 
                 const card = document.createElement("div");
                 card.className = group.available ? "menu-item" : "menu-item unavailable";
                 card.innerHTML = group.available
                     ? `
-                        <div class="item-info">
-                            <h3>${item.name}</h3>
-                            <span>₹${item.price}</span>
+                        <div class="item-click" onclick="openModal(${currentId})">
+                            <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
+                            <div class="item-info">
+                                <h3>${item.name}</h3>
+                                <span>₹${item.price}</span>
+                                <small class="tap-hint">फोटो देखने के लिए टैप करें</small>
+                            </div>
                         </div>
                         <div class="qty-box">
                             <button onclick="updateQty(${currentId}, -1)">-</button>
@@ -431,19 +547,41 @@
                         </div>
                     `
                     : `
-                        <div class="item-info">
-                            <h3>${item.name}</h3>
-                            <span>₹${item.price}</span>
-                            <small>Currently Unavailable</small>
+                        <div class="item-click">
+                            <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
+                            <div class="item-info">
+                                <h3>${item.name}</h3>
+                                <span>₹${item.price}</span>
+                                <small>Currently Unavailable</small>
+                            </div>
                         </div>
                     `;
                 menuDiv.appendChild(card);
             });
         });
 
+        function openModal(id) {
+            currentModalId = id;
+            const item = cart[id];
+            document.getElementById("modalImg").src = item.img;
+            document.getElementById("modalName").innerText = item.name;
+            document.getElementById("modalPrice").innerText = item.price;
+            document.getElementById("modalQtyVal").innerText = item.qty;
+            document.getElementById("photoModal").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("photoModal").classList.remove("active");
+            currentModalId = null;
+        }
+
         function updateQty(id, change) {
+            if (id === null || !cart[id]) return;
             cart[id].qty = Math.max(0, cart[id].qty + change);
             document.getElementById(`qty-${id}`).innerText = cart[id].qty;
+            if (currentModalId === id) {
+                document.getElementById("modalQtyVal").innerText = cart[id].qty;
+            }
 
             let total = 0;
             let count = 0;
