@@ -3,472 +3,425 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cafe Digital Menu</title>
+    <title>कृष्णा फूड दरबार - Digital Menu</title>
     <style>
         * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #f6f2ed;
+            background: #12100e;
             margin: 0;
-            padding: 15px 15px 95px 15px;
-            color: #2d241e;
+            padding: 12px 12px 110px 12px;
+            color: #f5f0e6;
         }
         .header {
             text-align: center;
-            background: #4e342e;
-            color: #fff;
-            padding: 20px 15px;
+            background: linear-gradient(145deg, #2b1d12, #1a120b);
+            border: 1.5px solid #d4af37;
+            padding: 16px 12px;
             border-radius: 14px;
-            margin-bottom: 18px;
-            box-shadow: 0 4px 10px rgba(78, 52, 46, 0.2);
+            margin-bottom: 14px;
         }
-        .header h1 { margin: 0 0 6px 0; font-size: 24px; }
-        .header p { margin: 0; font-size: 13px; opacity: 0.9; }
-
-        .category-title {
-            font-size: 16px;
+        .blessing {
+            font-size: 11px;
+            color: #f0d37d;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #ffd700;
+            letter-spacing: 0.5px;
+        }
+        .header .tagline {
+            margin: 5px 0 8px 0;
+            font-size: 13px;
+            color: #e6d8b5;
+        }
+        .badge {
+            display: inline-block;
+            background: #1b5e20;
+            color: #fff;
+            font-size: 11px;
             font-weight: bold;
-            color: #4e342e;
-            margin: 18px 0 8px 4px;
-            border-left: 4px solid #8d6e63;
-            padding-left: 8px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin: 2px;
+        }
+        .customer-form {
+            background: #1d1814;
+            border: 1px solid #5c4623;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+        .order-type-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .type-btn {
+            background: #12100e;
+            color: #e6d8b5;
+            border: 1px solid #5c4623;
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .type-btn.active {
+            background: #d4af37;
+            color: #12100e;
+            border-color: #ffd700;
+        }
+        .customer-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #ffd700;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 8px;
+        }
+        .customer-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #12100e;
+            color: #fff;
+            border: 1px solid #5c4623;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .customer-form input:last-child { margin-bottom: 0; }
+
+        .search-box {
+            margin-bottom: 10px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 11px 14px;
+            background: #1d1814;
+            color: #fff;
+            border: 1.5px solid #5c4623;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: #d4af37; }
+
+        .tip-text {
+            text-align: center;
+            font-size: 11.5px;
+            color: #d6cbb8;
+            margin: 0 0 10px 0;
+        }
+        .category-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .category-nav::-webkit-scrollbar { display: none; }
+        .category-nav a {
+            background: #241b15;
+            color: #f0d37d;
+            border: 1px solid #5c4623;
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .category-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 18px 0 10px 2px;
+            padding-left: 10px;
+            border-left: 4px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .unavail-badge {
+            background: #b71c1c;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: normal;
         }
         .menu-item {
-            background: #fff;
-            padding: 12px 15px;
-            margin-bottom: 10px;
+            background: #1d1814;
+            border: 1px solid #382e24;
+            padding: 10px 12px;
+            margin-bottom: 9px;
             border-radius: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            gap: 10px;
         }
-        .item-info h3 { margin: 0 0 4px 0; font-size: 15px; }
-        .item-info span { color: #2e7d32; font-weight: bold; font-size: 14px; }
+        .menu-item.unavailable {
+            opacity: 0.5;
+            border-color: #3a2323;
+        }
+        .item-click {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .item-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #5c4623;
+            flex-shrink: 0;
+        }
+        .item-info h3 {
+            margin: 0 0 3px 0;
+            font-size: 15px;
+            color: #fff8e7;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .best-tag {
+            background: #d4af37;
+            color: #12100e;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 6px;
+        }
+        .item-info span { color: #81c784; font-weight: bold; font-size: 14px; }
+        .item-info small { display: block; color: #e57373; font-size: 11px; margin-top: 2px; }
+        .tap-hint { color: #d4af37 !important; font-size: 11px; }
 
-        .qty-box { display: flex; align-items: center; gap: 10px; }
+        .qty-box { display: flex; align-items: center; gap: 8px; }
         .qty-box button {
-            background: #4e342e;
-            color: white;
+            background: #d4af37;
+            color: #12100e;
             border: none;
             width: 30px;
             height: 30px;
             border-radius: 8px;
             font-size: 18px;
+            font-weight: bold;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .qty-box b { min-width: 18px; text-align: center; font-size: 15px; }
-
-        .customer-form {
-            background: #fff;
-            padding: 16px;
-            border-radius: 12px;
-            margin-top: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
-        .customer-form label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
-        .customer-form input {
-            width: 100%;
-            padding: 11px;
-            margin-bottom: 12px;
-            border: 1px solid #d7ccc8;
-            border-radius: 8px;
-            font-size: 14px;
-        }
+        .qty-box b { min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
 
         .bottom-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: #fff;
-            padding: 12px 15px;
-            box-shadow: 0 -3px 12px rgba(0,0,0,0.1);
+            background: #1a1511;
+            border-top: 1.5px solid #d4af37;
+            padding: 10px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
+            z-index: 100;
         }
-        .total-info { font-size: 14px; color: #555; }
-        .total-info b { display: block; font-size: 18px; color: #2d241e; }
+        .total-info { font-size: 11.5px; color: #d6cbb8; }
+        .total-info b { display: block; font-size: 18px; color: #ffd700; }
+        .bottom-actions { display: flex; align-items: center; gap: 8px; }
+        .reset-btn {
+            background: #2c241d;
+            color: #f0d37d;
+            border: 1px solid #5c4623;
+            padding: 11px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+        }
         .order-btn {
             background: #25D366;
-            color: white;
+            color: #fff;
             border: none;
-            padding: 12px 18px;
-            font-size: 15px;
+            padding: 11px 15px;
+            font-size: 14px;
             font-weight: bold;
             border-radius: 10px;
             cursor: pointer;
             white-space: nowrap;
         }
+
+        /* Photo Popup Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #1d1814;
+            border: 1.5px solid #d4af37;
+            border-radius: 16px;
+            max-width: 360px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            border: 1px solid #d4af37;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .modal-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+        .modal-body { padding: 16px; }
+        .modal-body h2 { margin: 0 0 6px 0; color: #ffd700; font-size: 20px; }
+        .modal-body .m-price { color: #81c784; font-size: 18px; font-weight: bold; margin-bottom: 14px; }
+        .modal-qty { display: flex; justify-content: center; align-items: center; gap: 16px; }
+        .modal-qty button {
+            background: #d4af37;
+            color: #12100e;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-qty b { font-size: 18px; min-width: 24px; color: #fff; }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <h1>☕ Apna Cafe</h1>
-        <p>Pasand ki cheezein select karein aur WhatsApp par order bhejein</p>
+        <div class="blessing">
+            <span>श्री जसनाथ जी नमः</span>
+            <span>श्री गणेशाय नमः</span>
+            <span>श्री सती माता नमः</span>
+        </div>
+        <h1>कृष्णा फूड दरबार</h1>
+        <p class="tagline">“स्वाद ऐसा जो दिल में बस जाए”</p>
+        <span class="badge">PURE VEG</span>
+        <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
-
-    <div id="menu"></div>
 
     <div class="customer-form">
-        <label for="custName">Aapka Naam *</label>
-        <input type="text" id="custName" placeholder="Apna naam likhein...">
+        <label>ऑर्डर का प्रकार चुनें:</label>
+        <div class="order-type-group">
+            <button type="button" class="type-btn active" onclick="setOrderType('यहीं बैठकर खाना', this)">🍽️ यहीं बैठकर खाना</button>
+            <button type="button" class="type-btn" onclick="setOrderType('पैक करवाना', this)">🛍️ पैक करवाना</button>
+            <button type="button" class="type-btn" onclick="setOrderType('होम डिलीवरी', this)">🛵 होम डिलीवरी</button>
+        </div>
 
-        <label for="tableNo">Table Number (Optional)</label>
-        <input type="text" id="tableNo" placeholder="Jaise: Table 3">
+        <div class="form-row">
+            <div>
+                <label for="custName">आपका नाम *</label>
+                <input type="text" id="custName" placeholder="अपना नाम लिखें...">
+            </div>
+            <div>
+                <label for="tableNo">टेबल नं. / पता</label>
+                <input type="text" id="tableNo" placeholder="जैसे: Table 3">
+            </div>
+        </div>
+
+        <label for="cookNote">कोई खास निर्देश (Optional)</label>
+        <input type="text" id="cookNote" placeholder="जैसे: कम मिर्च, बिना प्याज (जैन), एक्स्ट्रा चीज़...">
     </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" oninput="filterMenu()" placeholder="🔍 कोई भी आइटम खोजें (जैसे: pizza, cold coffee, चाय)...">
+    </div>
+
+    <p class="tip-text">💡 किसी भी आइटम के नाम या फोटो पर टैप करके बड़ी फोटो देखें</p>
+
+    <div class="category-nav" id="catNav"></div>
+    <div id="menu"></div>
 
     <div class="bottom-bar">
         <div class="total-info">
-            Total Bill
+            Total (<span id="totalItems">0</span> items)
             <b>₹<span id="totalPrice">0</span></b>
         </div>
-        <button class="order-btn" onclick="sendWhatsApp()">📲 Order on WhatsApp</button>
-    </div>
-
-    <script>
-        // 1. Apna WhatsApp number yahan dalein (91 ke saath, bina + ya space ke)
-        const CAFE_WHATSAPP = "919876543210";
-
-        // 2. Yahan apne cafe ka menu badal sakte hain
-        const menuData = [
-            {
-                category: "☕ Chai & Coffee",
-                items: [
-                    { name: "Masala Chai", price: 20 },
-                    { name: "Kulhad Chai", price: 30 },
-                    { name: "Hot Coffee", price: 50 },
-                    { name: "Cold Coffee", price: 80 }
-                ]
-            },
-            {
-                category: "🍔 Fast Food & Snacks",
-                items: [
-                    { name: "Veg Grilled Sandwich", price: 60 },
-                    { name: "Cheese Burger", price: 90 },
-                    { name: "French Fries", price: 70 },
-                    { name: "Veg Maggi", price: 50 },
-                    { name: "Cheese Pizza (Regular)", price: 150 }
-                ]
-            }
-        ];
-
-        const cart = {};
-        const menuDiv = document.getElementById("menu");
-        let itemId = 0;
-
-        menuData.forEach(group => {
-            const catTitle = document.createElement("div");
-            catTitle.className = "category-title";
-            catTitle.innerText = group.category;
-            menuDiv.appendChild(catTitle);
-
-            group.items.forEach(item => {
-                const currentId = itemId++;
-                cart[currentId] = { name: item.name, price: item.price, qty: 0 };
-
-                const card = document.createElement("div");
-                card.className = "menu-item";
-                card.innerHTML = `
-                    <div class="item-info">
-                        <h3>${item.name}</h3>
-                        <span>₹${item.price}</span>
-                    </div>
-                    <div class="qty-box">
-                        <button onclick="updateQty(${currentId}, -1)">-</button>
-                        <b id="qty-${currentId}">0</b>
-                        <button onclick="updateQty(${currentId}, 1)">+</button>
-                    </div>
-                `;
-                menuDiv.appendChild(card);
-            });
-        });
-
-        function updateQty(id, change) {
-            cart[id].qty = Math.max(0, cart[id].qty + change);
-            document.getElementById(`qty-${id}`).innerText = cart[id].qty;
-
-            let total = 0;
-            Object.values(cart).forEach(item => {
-                total += item.price * item.qty;
-            });
-            document.getElementById("totalPrice").innerText = total;
-        }
-
-        function sendWhatsApp() {
-            const name = document.getElementById("custName").value.trim();
-            const table = document.getElementById("tableNo").value.trim();
-
-            if (!name) {
-                alert("Kripya apna naam likhein!");
-                document.getElementById("custName").focus();
-                return;
-            }
-
-            let orderText = `*Naya Cafe Order!* ☕\n`;
-            orderText += `*Naam:* ${name}\n`;
-            if (table) orderText += `*Table:* ${table}\n`;
-            orderText += `\n*Order Details:*\n`;
-
-            let total = 0;
-            let hasItems = false;
-
-            Object.values(cart).forEach(item => {
-                if (item.qty > 0) {
-                    hasItems = true;
-                    const sub = item.price * item.qty;
-                    total += sub;
-                    orderText += `• ${item.name} x ${item.qty} = ₹${sub}\n`;
-                }
-            });
-
-            if (!hasItems) {
-                alert("Kripya kam se kam ek item select karein!");
-                return;
-            }
-
-            orderText += `\n*Total Bill: ₹${total}*`;
-
-            const url = `https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`;
-            window.open(url, "_blank");
-        }
-    </script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>कृष्णा फूड दरबार - Digital Menu</title>
-    <!-- Load Tailwind CSS for clean responsive layout and styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        cafeBg: '#12100e',
-                        cafeCard: '#1d1814',
-                        cafeGold: '#d4af37',
-                        cafeGoldBright: '#ffd700',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-        body {
-            background-color: #12100e;
-            color: #f5f0e6;
-            padding-bottom: 100px;
-        }
-        /* Hide scrollbar for category pills */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Subtle gold border glow on focus */
-        input:focus {
-            outline: none;
-            border-color: #ffd700 !important;
-            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
-        }
-    </style>
-</head>
-<body class="font-sans antialiased selection:bg-cafeGold selection:text-cafeBg">
-
-    <div class="max-w-lg mx-auto px-3 pt-3">
-        <!-- 1. Header -->
-        <header class="text-center rounded-2xl border border-cafeGold p-4 mb-4 shadow-lg" style="background: linear-gradient(145deg, #2b1d12, #1a120b);">
-            <div class="flex justify-between items-center text-[10px] sm:text-[11px] text-[#f0d37d] mb-2 font-medium">
-                <span>श्री जसनाथ जी नमः</span>
-                <span>श्री गणेशाय नमः</span>
-                <span>श्री सती माता नमः</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-cafeGoldBright tracking-wide">कृष्णा फूड दरबार</h1>
-            <p class="text-xs sm:text-sm text-[#e6d8b5] mt-1 mb-3">“स्वाद ऐसा जो दिल में बस जाए”</p>
-            <div class="flex justify-center items-center gap-2 flex-wrap">
-                <span class="bg-[#1b5e20] text-white text-[11px] font-bold px-3 py-1 rounded-full tracking-wide">PURE VEG</span>
-                <a href="tel:9610752901" class="bg-[#5c4623] text-[#fff8e7] text-[11px] font-bold px-3 py-1 rounded-full hover:bg-[#70552c] transition">📞 9610752901</a>
-            </div>
-        </header>
-
-        <!-- 2. Top Customer Form -->
-        <section class="bg-cafeCard border border-[#5c4623] rounded-2xl p-4 mb-4 shadow-md">
-            <h2 class="text-sm font-bold text-cafeGoldBright mb-3 flex items-center gap-1.5">
-                <span>📝</span> ऑर्डर डिटेल्स (Order Details)
-            </h2>
-
-            <!-- Name Input -->
-            <div class="mb-3">
-                <label for="custName" class="block text-xs font-semibold text-[#f0d37d] mb-1">आपका नाम (Your Name) *</label>
-                <input type="text" id="custName" placeholder="अपना नाम लिखें..." class="w-full bg-cafeBg text-white border border-[#5c4623] rounded-xl px-3 py-2.5 text-sm placeholder-[#8c7e6a]">
-            </div>
-
-            <!-- Order Type Segmented Toggle -->
-            <div class="mb-3">
-                <label class="block text-xs font-semibold text-[#f0d37d] mb-1.5">ऑर्डर टाइप (Order Type)</label>
-                <div class="grid grid-cols-3 gap-2" id="orderTypeGroup">
-                    <button type="button" data-type="यहीं बैठकर खाना" onclick="setOrderType('यहीं बैठकर खाना')" class="order-type-btn py-2 px-1 rounded-xl text-[11px] leading-tight font-bold border transition bg-cafeGold text-cafeBg border-cafeGoldBright">
-                        🍽️ यहीं बैठकर खाना
-                    </button>
-                    <button type="button" data-type="पैक करवाना" onclick="setOrderType('पैक करवाना')" class="order-type-btn py-2 px-1 rounded-xl text-[11px] leading-tight font-bold border transition bg-cafeBg text-[#d6cbb8] border-[#5c4623]">
-                        🛍️ पैक करवाना
-                    </button>
-                    <button type="button" data-type="होम डिलीवरी" onclick="setOrderType('होम डिलीवरी')" class="order-type-btn py-2 px-1 rounded-xl text-[11px] leading-tight font-bold border transition bg-cafeBg text-[#d6cbb8] border-[#5c4623]">
-                        🛵 होम डिलीवरी
-                    </button>
-                </div>
-            </div>
-
-            <!-- Table No / Address Input -->
-            <div class="mb-3">
-                <label for="tableNo" id="tableLabel" class="block text-xs font-semibold text-[#f0d37d] mb-1">टेबल नंबर / पता (Table No. / Address)</label>
-                <input type="text" id="tableNo" placeholder="जैसे: Table 3" class="w-full bg-cafeBg text-white border border-[#5c4623] rounded-xl px-3 py-2.5 text-sm placeholder-[#8c7e6a]">
-            </div>
-
-            <!-- Cooking Note Input -->
-            <div>
-                <label for="cookingNote" class="block text-xs font-semibold text-[#f0d37d] mb-1">कोकिंग नोट / विशेष निर्देश (Optional)</label>
-                <input type="text" id="cookingNote" placeholder="कोई विशेष निर्देश, जैसे: कम मिर्च, बिना प्याज" class="w-full bg-cafeBg text-white border border-[#5c4623] rounded-xl px-3 py-2.5 text-sm placeholder-[#8c7e6a]">
-            </div>
-        </section>
-
-        <!-- 3. Live Search Bar -->
-        <div class="mb-3">
-            <div class="relative">
-                <input type="text" id="searchInput" oninput="filterMenu()" placeholder="🔍 आइटम सर्च करें... जैसे: पनीर, कॉफी, पिज़्ज़ा" class="w-full bg-cafeCard text-white border border-[#5c4623] rounded-xl pl-3 pr-9 py-2.5 text-sm placeholder-[#9e907c] shadow-sm">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#d4af37] hover:text-white text-lg font-bold">&times;</button>
-            </div>
-        </div>
-
-        <!-- 4. Horizontal Scrollable Category Nav Pills -->
-        <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 sticky top-0 bg-cafeBg/95 backdrop-blur-sm pt-2 z-20" id="catNav"></nav>
-
-        <p class="text-center text-[11px] text-[#d6cbb8] mb-3">💡 किसी भी आइटम के नाम या फोटो पर टैप करके बड़ी फोटो देखें</p>
-
-        <!-- 5. Menu Container -->
-        <main id="menu"></main>
-        <div id="noResults" class="hidden text-center py-10 text-[#9e907c] text-sm">
-            😕 कोई आइटम नहीं मिला। कृपया कुछ और सर्च करें।
+        <div class="bottom-actions">
+            <button class="reset-btn" onclick="resetCart()">Reset</button>
+            <button class="order-btn" onclick="sendWhatsApp()">📲 Order</button>
         </div>
     </div>
 
-    <!-- 7. Sticky Bottom Bar -->
-    <div class="fixed bottom-0 left-0 right-0 bg-[#1a1511]/95 backdrop-blur-md border-t border-cafeGold px-3 py-2.5 z-30 shadow-2xl">
-        <div class="max-w-lg mx-auto flex justify-between items-center gap-2">
-            <div class="flex flex-col leading-tight">
-                <span class="text-[11px] text-[#d6cbb8]">Total Bill (<span id="totalItems">0</span> items)</span>
-                <span class="text-lg font-extrabold text-cafeGoldBright">₹<span id="totalPrice">0</span></span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="resetCart()" class="bg-[#2c221c] hover:bg-[#3d2e26] text-[#f5f0e6] border border-[#5c4623] px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Clear Cart">
-                    <span>🗑️</span> Reset
-                </button>
-                <button type="button" onclick="sendWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white px-4 py-2.5 rounded-xl text-sm font-bold transition shadow-md whitespace-nowrap">
-                    📲 Order on WhatsApp
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 6. Photo Popup Modal -->
-    <div id="photoModal" onclick="closeModal()" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 justify-center items-center p-4">
-        <div class="bg-cafeCard border border-cafeGold rounded-2xl max-w-sm w-full overflow-hidden relative text-center shadow-2xl" onclick="event.stopPropagation()">
-            <button type="button" onclick="closeModal()" class="absolute top-2.5 right-2.5 bg-black/70 text-white border border-cafeGold w-8 h-8 rounded-full text-lg font-bold flex items-center justify-center hover:bg-cafeGold hover:text-cafeBg transition">&times;</button>
-            <img id="modalImg" src="" alt="Food Photo" onerror="this.src='https://placehold.co/600x400/1d1814/d4af37?text=Food+Image'" class="w-full h-56 object-cover block">
-            <div class="p-4">
-                <div id="modalBestSeller" class="hidden inline-block bg-cafeGold/20 text-cafeGoldBright border border-cafeGold text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">⭐ Best Seller</div>
-                <h2 id="modalName" class="text-xl font-bold text-cafeGoldBright mb-1"></h2>
-                <div class="text-lg font-bold text-[#81c784] mb-4">₹<span id="modalPrice"></span></div>
-                <div id="modalQtyWrap" class="flex justify-center items-center gap-5">
-                    <button type="button" onclick="updateQty(currentModalId, -1)" class="bg-cafeGold text-cafeBg w-10 h-10 rounded-xl text-2xl font-bold flex items-center justify-center hover:bg-cafeGoldBright transition">-</button>
-                    <span id="modalQtyVal" class="text-xl font-bold text-white min-w-[28px]">0</span>
-                    <button type="button" onclick="updateQty(currentModalId, 1)" class="bg-cafeGold text-cafeBg w-10 h-10 rounded-xl text-2xl font-bold flex items-center justify-center hover:bg-cafeGoldBright transition">+</button>
+    <!-- Photo Popup Modal -->
+    <div class="modal-overlay" id="photoModal" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <img id="modalImg" src="" alt="Food Photo">
+            <div class="modal-body">
+                <h2 id="modalName"></h2>
+                <div class="m-price">₹<span id="modalPrice"></span></div>
+                <div class="modal-qty">
+                    <button onclick="updateQty(currentModalId, -1)">-</button>
+                    <b id="modalQtyVal">0</b>
+                    <button onclick="updateQty(currentModalId, 1)">+</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Custom Toast / Message Box (Never use alert()) -->
-    <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-[#2c1a1a] border border-red-400 text-red-100 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xl text-center max-w-[90vw]"></div>
-
     <script>
-        // WhatsApp Number (91 + 10 digit number, no spaces or +)
+        // Cafe WhatsApp Number (91 ke saath, bina space ya + ke)
         const CAFE_WHATSAPP = "919610752901";
 
         let selectedOrderType = "यहीं बैठकर खाना";
-        let currentModalId = null;
-        let toastTimer = null;
 
-        // Show custom toast message instead of alert()
-        function showToast(msg, isError = true) {
-            const toast = document.getElementById("toastBox");
-            toast.innerText = msg;
-            toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xl text-center max-w-[90vw] ${
-                isError
-                    ? "bg-[#2c1a1a] border border-red-400 text-red-100"
-                    : "bg-[#1a2c1d] border border-green-400 text-green-100"
-            }`;
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add("hidden");
-            }, 3000);
+        // Auto-fill Table Number from URL (e.g. ?table=4)
+        const urlParams = new URLSearchParams(window.location.search);
+        const tableParam = urlParams.get("table");
+        if (tableParam) {
+            document.getElementById("tableNo").value = `Table ${tableParam}`;
         }
 
-        // Handle Order Type toggle
-        function setOrderType(type) {
+        function setOrderType(type, btn) {
             selectedOrderType = type;
-            document.querySelectorAll(".order-type-btn").forEach(btn => {
-                const isActive = btn.dataset.type === type;
-                btn.className = `order-type-btn py-2 px-1 rounded-xl text-[11px] leading-tight font-bold border transition ${
-                    isActive
-                        ? "bg-cafeGold text-cafeBg border-cafeGoldBright"
-                        : "bg-cafeBg text-[#d6cbb8] border-[#5c4623]"
-                }`;
-            });
-
-            const tableInput = document.getElementById("tableNo");
-            if (type === "यहीं बैठकर खाना") {
-                tableInput.placeholder = "जैसे: Table 3";
-            } else if (type === "पैक करवाना") {
-                tableInput.placeholder = "जैसे: 15 मिनट में लेने आऊँगा";
-            } else {
-                tableInput.placeholder = "पूरा डिलीवरी पता लिखें...";
-            }
+            document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
         }
 
-        // Auto-fill table number from URL parameter (?table=X)
-        (function autoFillTableFromUrl() {
-            const params = new URLSearchParams(window.location.search);
-            const tableParam = params.get("table");
-            if (tableParam) {
-                document.getElementById("tableNo").value = `Table ${tableParam}`;
-            }
-        })();
-
-        // Complete Menu Data
         const menuData = [
             {
                 id: "pizza",
@@ -487,10 +440,10 @@
                     { name: "पेरी पेरी पनीर पिज़्ज़ा", price: 230 },
                     { name: "चिली पनीर पिज़्ज़ा", price: 240 },
                     { name: "पनीर टिक्का पिज़्ज़ा", price: 250 },
-                    { name: "चीज़ बर्स्ट पिज़्ज़ा", price: 280, bestSeller: true },
+                    { name: "चीज़ बर्स्ट पिज़्ज़ा", price: 280 },
                     { name: "तंदूरी पनीर पिज़्ज़ा", price: 290 },
                     { name: "मशरूम चीज़ पिज़्ज़ा", price: 300 },
-                    { name: "स्पेशल पिज़्ज़ा", price: 320, bestSeller: true }
+                    { name: "स्पेशल पिज़्ज़ा", price: 320, best: true }
                 ]
             },
             {
@@ -499,7 +452,7 @@
                 available: true,
                 img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80",
                 items: [
-                    { name: "ग्रिल सैंडविच", price: 100, bestSeller: true },
+                    { name: "ग्रिल सैंडविच", price: 100 },
                     { name: "कॉर्न सैंडविच", price: 130 },
                     { name: "चीज़ सैंडविच", price: 150 },
                     { name: "चीज कॉर्न सैंडविच", price: 160 },
@@ -508,7 +461,7 @@
                     { name: "तंदूरी पनीर सैंडविच", price: 200 },
                     { name: "चिली चीज़ पनीर सैंडविच", price: 220 },
                     { name: "पनीर बटर मसाला सैंडविच", price: 230 },
-                    { name: "स्पेशल सैंडविच", price: 250 }
+                    { name: "स्पेशल सैंडविच", price: 250, best: true }
                 ]
             },
             {
@@ -519,7 +472,7 @@
                 items: [
                     { name: "वेज बर्गर", price: 100 },
                     { name: "ऑनियन बर्गर", price: 130 },
-                    { name: "चीज बर्गर", price: 150, bestSeller: true },
+                    { name: "चीज बर्गर", price: 150 },
                     { name: "पनीर चीज़ बर्गर", price: 170 },
                     { name: "तंदूरी बर्गर", price: 180 },
                     { name: "वेज चिली चीज़ मिल्ड बर्गर", price: 180 },
@@ -612,7 +565,7 @@
                     { name: "पाइनएप्पल शेक", price: 80 },
                     { name: "बनाना शेक", price: 100 },
                     { name: "ऑरेंज शेक", price: 100 },
-                    { name: "कोल्ड कॉफी", price: 100, bestSeller: true },
+                    { name: "कोल्ड कॉफी", price: 100, best: true },
                     { name: "गुलाब शेक", price: 110 },
                     { name: "लीची शेक", price: 110 },
                     { name: "वनीला शेक", price: 110 },
@@ -652,8 +605,8 @@
                 img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&q=80",
                 items: [
                     { name: "चाय (छोटा)", price: 10 },
-                    { name: "चाय (मध्यम)", price: 15 },
-                    { name: "चाय (बड़ा)", price: 20, bestSeller: true },
+                    { name: "चाय (मध्यम)", price: 15, best: true },
+                    { name: "चाय (बड़ा)", price: 20 },
                     { name: "कॉफी (छोटा)", price: 15 },
                     { name: "कॉफी (मध्यम)", price: 20 },
                     { name: "कॉफी (बड़ा)", price: 30 }
@@ -665,115 +618,82 @@
         const menuDiv = document.getElementById("menu");
         const navDiv = document.getElementById("catNav");
         let itemId = 0;
+        let currentModalId = null;
 
-        // Build Navigation and Menu
         menuData.forEach(group => {
             const navLink = document.createElement("a");
             navLink.href = `#${group.id}`;
             navLink.innerText = group.category.split(" (")[0];
-            navLink.className = "bg-[#241b15] text-[#f0d37d] border border-[#5c4623] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-cafeGold hover:text-cafeBg transition";
             navDiv.appendChild(navLink);
 
-            const section = document.createElement("section");
-            section.id = group.id;
-            section.className = "menu-section mb-5 scroll-mt-14";
+            const catSection = document.createElement("div");
+            catSection.className = "cat-section";
+            catSection.id = group.id;
 
             const catTitle = document.createElement("div");
-            catTitle.className = "text-base font-bold text-cafeGoldBright mb-2.5 pl-2.5 border-l-4 border-cafeGold flex justify-between items-center";
+            catTitle.className = "category-title";
             catTitle.innerHTML = group.available
                 ? `<span>${group.category}</span>`
-                : `<span>${group.category}</span> <span class="bg-[#b71c1c] text-white text-[10px] font-semibold px-2 py-0.5 rounded-md">Unavailable</span>`;
-            section.appendChild(catTitle);
-
-            const itemsWrap = document.createElement("div");
-            itemsWrap.className = "space-y-2";
+                : `<span>${group.category}</span> <span class="unavail-badge">Unavailable</span>`;
+            catSection.appendChild(catTitle);
 
             group.items.forEach(item => {
                 const currentId = itemId++;
                 const photoUrl = item.img || group.img;
                 if (group.available) {
-                    cart[currentId] = {
-                        name: item.name,
-                        price: item.price,
-                        qty: 0,
-                        img: photoUrl,
-                        bestSeller: !!item.bestSeller
-                    };
+                    cart[currentId] = { name: item.name, price: item.price, qty: 0, img: photoUrl };
                 }
 
                 const card = document.createElement("div");
-                card.className = `menu-item-card bg-cafeCard border rounded-xl p-2.5 flex justify-between items-center gap-2.5 transition ${
-                    group.available ? "border-[#382e24] hover:border-[#5c4623]" : "border-[#3a2323] opacity-55"
-                }`;
-                card.dataset.name = item.name.toLowerCase();
-                card.dataset.category = group.category.toLowerCase();
+                card.className = group.available ? "menu-item" : "menu-item unavailable";
+                card.dataset.name = (item.name + " " + group.category).toLowerCase();
+                const bestBadge = item.best ? `<span class="best-tag">⭐ Best Seller</span>` : "";
 
-                const bestSellerBadge = item.bestSeller
-                    ? `<span class="inline-block bg-cafeGold/20 text-cafeGoldBright border border-cafeGold/50 text-[9px] font-bold px-1.5 py-0.5 rounded-md ml-1 align-middle">⭐ Best Seller</span>`
-                    : "";
-
-                if (group.available) {
-                    card.innerHTML = `
-                        <div class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0" onclick="openModal(${currentId})">
-                            <img src="${photoUrl}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100/1d1814/d4af37?text=Veg'" class="w-12 h-12 rounded-lg object-cover border border-[#5c4623] shrink-0">
-                            <div class="min-w-0">
-                                <h3 class="text-sm font-semibold text-[#fff8e7] leading-snug">${item.name}${bestSellerBadge}</h3>
-                                <span class="text-xs font-bold text-[#81c784]">₹${item.price}</span>
-                                <span class="block text-[10px] text-cafeGold/80">फोटो देखने के लिए टैप करें</span>
+                card.innerHTML = group.available
+                    ? `
+                        <div class="item-click" onclick="openModal(${currentId})">
+                            <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
+                            <div class="item-info">
+                                <h3>${item.name} ${bestBadge}</h3>
+                                <span>₹${item.price}</span>
+                                <small class="tap-hint">फोटो देखने के लिए टैप करें</small>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="updateQty(${currentId}, -1)" class="bg-cafeGold text-cafeBg w-7 h-7 rounded-lg text-base font-bold flex items-center justify-center hover:bg-cafeGoldBright transition">-</button>
-                            <b id="qty-${currentId}" class="min-w-[18px] text-center text-sm text-white">0</b>
-                            <button type="button" onclick="updateQty(${currentId}, 1)" class="bg-cafeGold text-cafeBg w-7 h-7 rounded-lg text-base font-bold flex items-center justify-center hover:bg-cafeGoldBright transition">+</button>
+                        <div class="qty-box">
+                            <button onclick="updateQty(${currentId}, -1)">-</button>
+                            <b id="qty-${currentId}">0</b>
+                            <button onclick="updateQty(${currentId}, 1)">+</button>
                         </div>
-                    `;
-                } else {
-                    card.innerHTML = `
-                        <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                            <img src="${photoUrl}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100/1d1814/d4af37?text=Veg'" class="w-12 h-12 rounded-lg object-cover border border-[#4a2e2e] shrink-0 grayscale">
-                            <div class="min-w-0">
-                                <h3 class="text-sm font-semibold text-[#e0d8cc] leading-snug">${item.name}</h3>
-                                <span class="text-xs font-bold text-[#a5b4a7]">₹${item.price}</span>
-                                <span class="block text-[10px] text-red-400">Currently Unavailable</span>
+                    `
+                    : `
+                        <div class="item-click">
+                            <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
+                            <div class="item-info">
+                                <h3>${item.name}</h3>
+                                <span>₹${item.price}</span>
+                                <small>Currently Unavailable</small>
                             </div>
                         </div>
                     `;
-                }
-                itemsWrap.appendChild(card);
+                catSection.appendChild(card);
             });
 
-            section.appendChild(itemsWrap);
-            menuDiv.appendChild(section);
+            menuDiv.appendChild(catSection);
         });
 
-        // Live Search Filter
         function filterMenu() {
-            const query = document.getElementById("searchInput").value.trim().toLowerCase();
-            const clearBtn = document.getElementById("clearSearchBtn");
-            clearBtn.classList.toggle("hidden", !query);
-
-            let anyVisible = false;
-            document.querySelectorAll(".menu-section").forEach(section => {
-                let sectionVisible = false;
-                section.querySelectorAll(".menu-item-card").forEach(card => {
-                    const match = card.dataset.name.includes(query) || card.dataset.category.includes(query);
-                    card.classList.toggle("hidden", !match);
-                    if (match) sectionVisible = true;
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            document.querySelectorAll(".cat-section").forEach(section => {
+                let anyVisible = false;
+                section.querySelectorAll(".menu-item").forEach(card => {
+                    const match = !q || card.dataset.name.includes(q);
+                    card.style.display = match ? "flex" : "none";
+                    if (match) anyVisible = true;
                 });
-                section.classList.toggle("hidden", !sectionVisible);
-                if (sectionVisible) anyVisible = true;
+                section.style.display = anyVisible ? "block" : "none";
             });
-
-            document.getElementById("noResults").classList.toggle("hidden", anyVisible);
         }
 
-        function clearSearch() {
-            document.getElementById("searchInput").value = "";
-            filterMenu();
-        }
-
-        // Photo Popup Modal Controls
         function openModal(id) {
             currentModalId = id;
             const item = cart[id];
@@ -781,20 +701,14 @@
             document.getElementById("modalName").innerText = item.name;
             document.getElementById("modalPrice").innerText = item.price;
             document.getElementById("modalQtyVal").innerText = item.qty;
-            document.getElementById("modalBestSeller").classList.toggle("hidden", !item.bestSeller);
-            const modal = document.getElementById("photoModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
+            document.getElementById("photoModal").classList.add("active");
         }
 
         function closeModal() {
-            const modal = document.getElementById("photoModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
+            document.getElementById("photoModal").classList.remove("active");
             currentModalId = null;
         }
 
-        // Update Quantity & Recalculate Total
         function updateQty(id, change) {
             if (id === null || !cart[id]) return;
             cart[id].qty = Math.max(0, cart[id].qty + change);
@@ -802,10 +716,10 @@
             if (currentModalId === id) {
                 document.getElementById("modalQtyVal").innerText = cart[id].qty;
             }
-            recalcTotal();
+            refreshTotals();
         }
 
-        function recalcTotal() {
+        function refreshTotals() {
             let total = 0;
             let count = 0;
             Object.values(cart).forEach(item => {
@@ -816,38 +730,31 @@
             document.getElementById("totalItems").innerText = count;
         }
 
-        // Reset Cart
         function resetCart() {
             Object.keys(cart).forEach(id => {
                 cart[id].qty = 0;
-                const qtyEl = document.getElementById(`qty-${id}`);
-                if (qtyEl) qtyEl.innerText = "0";
+                const el = document.getElementById(`qty-${id}`);
+                if (el) el.innerText = "0";
             });
-            if (currentModalId !== null) {
-                document.getElementById("modalQtyVal").innerText = "0";
-            }
-            recalcTotal();
-            showToast("कार्ट साफ़ कर दिया गया है (Cart cleared)", false);
+            refreshTotals();
         }
 
-        // Send Order on WhatsApp
         function sendWhatsApp() {
             const name = document.getElementById("custName").value.trim();
             const table = document.getElementById("tableNo").value.trim();
-            const note = document.getElementById("cookingNote").value.trim();
+            const note = document.getElementById("cookNote").value.trim();
 
             if (!name) {
-                showToast("कृपया अपना नाम लिखें! (Please enter your name)");
+                alert("कृपया अपना नाम लिखें! (Please enter your name)");
                 document.getElementById("custName").focus();
-                window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
             }
 
             let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
+            orderText += `*प्रकार:* ${selectedOrderType}\n`;
             orderText += `*नाम:* ${name}\n`;
-            orderText += `*ऑर्डर टाइप:* ${selectedOrderType}\n`;
             if (table) orderText += `*टेबल/पता:* ${table}\n`;
-            if (note) orderText += `*कोकिंग नोट:* ${note}\n`;
+            if (note) orderText += `*खास निर्देश:* ${note}\n`;
             orderText += `\n*Order Details:*\n`;
 
             let total = 0;
@@ -863,7 +770,7 @@
             });
 
             if (!hasItems) {
-                showToast("कृपया कम से कम एक आइटम चुनें! (Please select at least one item)");
+                alert("कृपया कम से कम एक आइटम चुनें! (Please select at least one item)");
                 return;
             }
 
@@ -873,6 +780,6 @@
             window.open(url, "_blank");
         }
     </script>
+
 </body>
 </html>
-```
