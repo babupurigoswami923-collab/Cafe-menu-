@@ -356,10 +356,15 @@
                 <label for="custName">आपका नाम *</label>
                 <input type="text" id="custName" placeholder="अपना नाम लिखें...">
             </div>
-            <div>
-                <label for="tableNo">टेबल नं. / पता</label>
+            <div id="tableWrap">
+                <label for="tableNo">टेबल नं.</label>
                 <input type="text" id="tableNo" placeholder="जैसे: Table 3">
             </div>
+        </div>
+
+        <div id="addressWrap" style="display:none; margin-bottom:10px;">
+            <label for="custAddress">डिलीवरी का पूरा पता *</label>
+            <input type="text" id="custAddress" placeholder="मकान नं., गली, मोहल्ला, लैंडमार्क...">
         </div>
 
         <label for="cookNote">कोई खास निर्देश (Optional)</label>
@@ -420,6 +425,10 @@
             selectedOrderType = type;
             document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
+
+            const isDelivery = (type === "होम डिलीवरी");
+            document.getElementById("addressWrap").style.display = isDelivery ? "block" : "none";
+            document.getElementById("tableWrap").style.display = isDelivery ? "none" : "block";
         }
 
         const menuData = [
@@ -742,6 +751,7 @@
         function sendWhatsApp() {
             const name = document.getElementById("custName").value.trim();
             const table = document.getElementById("tableNo").value.trim();
+            const address = document.getElementById("custAddress").value.trim();
             const note = document.getElementById("cookNote").value.trim();
 
             if (!name) {
@@ -750,10 +760,20 @@
                 return;
             }
 
+            if (selectedOrderType === "होम डिलीवरी" && !address) {
+                alert("कृपया डिलीवरी का पूरा पता लिखें!");
+                document.getElementById("custAddress").focus();
+                return;
+            }
+
             let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
             orderText += `*प्रकार:* ${selectedOrderType}\n`;
             orderText += `*नाम:* ${name}\n`;
-            if (table) orderText += `*टेबल/पता:* ${table}\n`;
+            if (selectedOrderType === "होम डिलीवरी") {
+                orderText += `*पूरा पता:* ${address}\n`;
+            } else if (table) {
+                orderText += `*टेबल नं.:* ${table}\n`;
+            }
             if (note) orderText += `*खास निर्देश:* ${note}\n`;
             orderText += `\n*Order Details:*\n`;
 
