@@ -3,78 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cafe Digital Menu</title>
+    <title>कृष्णा फूड दरबार - Digital Menu</title>
     <style>
         * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #f6f2ed;
+            background: #12100e;
             margin: 0;
-            padding: 15px 15px 95px 15px;
-            color: #2d241e;
+            padding: 12px 12px 100px 12px;
+            color: #f5f0e6;
         }
         .header {
             text-align: center;
-            background: #4e342e;
-            color: #fff;
-            padding: 20px 15px;
+            background: linear-gradient(145deg, #2b1d12, #1a120b);
+            border: 1.5px solid #d4af37;
+            padding: 18px 14px;
             border-radius: 14px;
-            margin-bottom: 18px;
-            box-shadow: 0 4px 10px rgba(78, 52, 46, 0.2);
+            margin-bottom: 16px;
         }
-        .header h1 { margin: 0 0 6px 0; font-size: 24px; }
-        .header p { margin: 0; font-size: 13px; opacity: 0.9; }
-
-        .category-title {
-            font-size: 16px;
+        .blessing {
+            font-size: 11px;
+            color: #f0d37d;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #ffd700;
+            letter-spacing: 0.5px;
+        }
+        .header .tagline {
+            margin: 6px 0 8px 0;
+            font-size: 13px;
+            color: #e6d8b5;
+        }
+        .badge {
+            display: inline-block;
+            background: #1b5e20;
+            color: #fff;
+            font-size: 11px;
             font-weight: bold;
-            color: #4e342e;
-            margin: 18px 0 8px 4px;
-            border-left: 4px solid #8d6e63;
-            padding-left: 8px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin: 2px;
+        }
+        .category-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .category-nav::-webkit-scrollbar { display: none; }
+        .category-nav a {
+            background: #241b15;
+            color: #f0d37d;
+            border: 1px solid #5c4623;
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .category-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 20px 0 10px 2px;
+            padding-left: 10px;
+            border-left: 4px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .unavail-badge {
+            background: #b71c1c;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: normal;
         }
         .menu-item {
-            background: #fff;
-            padding: 12px 15px;
-            margin-bottom: 10px;
+            background: #1d1814;
+            border: 1px solid #382e24;
+            padding: 12px 14px;
+            margin-bottom: 9px;
             border-radius: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            gap: 10px;
         }
-        .item-info h3 { margin: 0 0 4px 0; font-size: 15px; }
-        .item-info span { color: #2e7d32; font-weight: bold; font-size: 14px; }
+        .menu-item.unavailable {
+            opacity: 0.5;
+            border-color: #3a2323;
+        }
+        .item-info h3 { margin: 0 0 3px 0; font-size: 15px; color: #fff8e7; }
+        .item-info span { color: #81c784; font-weight: bold; font-size: 14px; }
+        .item-info small { display: block; color: #e57373; font-size: 11px; margin-top: 2px; }
 
         .qty-box { display: flex; align-items: center; gap: 10px; }
         .qty-box button {
-            background: #4e342e;
-            color: white;
+            background: #d4af37;
+            color: #12100e;
             border: none;
             width: 30px;
             height: 30px;
             border-radius: 8px;
             font-size: 18px;
+            font-weight: bold;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .qty-box b { min-width: 18px; text-align: center; font-size: 15px; }
+        .qty-box b { min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
 
         .customer-form {
-            background: #fff;
+            background: #1d1814;
+            border: 1px solid #5c4623;
             padding: 16px;
             border-radius: 12px;
-            margin-top: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            margin-top: 22px;
         }
-        .customer-form label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .customer-form label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #ffd700; }
         .customer-form input {
             width: 100%;
             padding: 11px;
             margin-bottom: 12px;
-            border: 1px solid #d7ccc8;
+            background: #12100e;
+            color: #fff;
+            border: 1px solid #5c4623;
             border-radius: 8px;
             font-size: 14px;
         }
@@ -84,19 +148,20 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #fff;
-            padding: 12px 15px;
-            box-shadow: 0 -3px 12px rgba(0,0,0,0.1);
+            background: #1a1511;
+            border-top: 1.5px solid #d4af37;
+            padding: 12px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            z-index: 100;
         }
-        .total-info { font-size: 14px; color: #555; }
-        .total-info b { display: block; font-size: 18px; color: #2d241e; }
+        .total-info { font-size: 12px; color: #d6cbb8; }
+        .total-info b { display: block; font-size: 19px; color: #ffd700; }
         .order-btn {
             background: #25D366;
-            color: white;
+            color: #fff;
             border: none;
             padding: 12px 18px;
             font-size: 15px;
@@ -110,82 +175,268 @@
 <body>
 
     <div class="header">
-        <h1>☕ Apna Cafe</h1>
-        <p>Pasand ki cheezein select karein aur WhatsApp par order bhejein</p>
+        <div class="blessing">
+            <span>श्री जसनाथ जी नमः</span>
+            <span>श्री गणेशाय नमः</span>
+            <span>श्री सती माता नमः</span>
+        </div>
+        <h1>कृष्णा फूड दरबार</h1>
+        <p class="tagline">“स्वाद ऐसा जो दिल में बस जाए”</p>
+        <span class="badge">PURE VEG</span>
+        <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
 
+    <div class="category-nav" id="catNav"></div>
     <div id="menu"></div>
 
     <div class="customer-form">
-        <label for="custName">Aapka Naam *</label>
-        <input type="text" id="custName" placeholder="Apna naam likhein...">
+        <label for="custName">आपका नाम (Your Name) *</label>
+        <input type="text" id="custName" placeholder="अपना नाम लिखें...">
 
-        <label for="tableNo">Table Number (Optional)</label>
-        <input type="text" id="tableNo" placeholder="Jaise: Table 3">
+        <label for="tableNo">टेबल नंबर / पता (Table No. / Optional)</label>
+        <input type="text" id="tableNo" placeholder="जैसे: Table 3">
     </div>
 
     <div class="bottom-bar">
         <div class="total-info">
-            Total Bill
+            Total Bill (<span id="totalItems">0</span> items)
             <b>₹<span id="totalPrice">0</span></b>
         </div>
         <button class="order-btn" onclick="sendWhatsApp()">📲 Order on WhatsApp</button>
     </div>
 
     <script>
-        // Aapka WhatsApp number update kar diya gaya hai
-        const CAFE_WHATSAPP = "918690892904";
+        // WhatsApp Number (91 ke saath, bina space ya + ke)
+        // Agar 9610752901 par order chahiye to neeche "919610752901" kar dein
+        const CAFE_WHATSAPP = "919610752901";
 
-        // Yahan apne cafe ka menu badal sakte hain
         const menuData = [
             {
-                category: "☕ Chai & Coffee",
+                id: "pizza",
+                category: "🍕 पिज़्ज़ा (Pizza)",
+                available: true,
                 items: [
-                    { name: "Masala Chai", price: 20 },
-                    { name: "Kulhad Chai", price: 30 },
-                    { name: "Hot Coffee", price: 50 },
-                    { name: "Cold Coffee", price: 80 }
+                    { name: "वेज पिज़्ज़ा", price: 150 },
+                    { name: "ऑनियन पिज़्ज़ा", price: 170 },
+                    { name: "क्रीम कॉर्न पिज़्ज़ा", price: 170 },
+                    { name: "चीज कॉर्न पिज़्ज़ा", price: 180 },
+                    { name: "चिली मंचूरियन पिज़्ज़ा", price: 180 },
+                    { name: "पनीर चीज़ पिज़्ज़ा", price: 200 },
+                    { name: "मखनी पनीर पिज़्ज़ा", price: 210 },
+                    { name: "डबल चीज़ पिज़्ज़ा", price: 220 },
+                    { name: "पेरी पेरी पनीर पिज़्ज़ा", price: 230 },
+                    { name: "चिली पनीर पिज़्ज़ा", price: 240 },
+                    { name: "पनीर टिक्का पिज़्ज़ा", price: 250 },
+                    { name: "चीज़ बर्स्ट पिज़्ज़ा", price: 280 },
+                    { name: "तंदूरी पनीर पिज़्ज़ा", price: 290 },
+                    { name: "मशरूम चीज़ पिज़्ज़ा", price: 300 },
+                    { name: "स्पेशल पिज़्ज़ा", price: 320 }
                 ]
             },
             {
-                category: "🍔 Fast Food & Snacks",
+                id: "sandwich",
+                category: "🥪 सैंडविच (Sandwich)",
+                available: true,
                 items: [
-                    { name: "Veg Grilled Sandwich", price: 60 },
-                    { name: "Cheese Burger", price: 90 },
-                    { name: "French Fries", price: 70 },
-                    { name: "Veg Maggi", price: 50 },
-                    { name: "Cheese Pizza (Regular)", price: 150 }
+                    { name: "ग्रिल सैंडविच", price: 100 },
+                    { name: "कॉर्न सैंडविच", price: 130 },
+                    { name: "चीज़ सैंडविच", price: 150 },
+                    { name: "चीज कॉर्न सैंडविच", price: 160 },
+                    { name: "ऑनियन टोमेटो चीज़ सैंडविच", price: 170 },
+                    { name: "पनीर चीज़ सैंडविच", price: 180 },
+                    { name: "तंदूरी पनीर सैंडविच", price: 200 },
+                    { name: "चिली चीज़ पनीर सैंडविच", price: 220 },
+                    { name: "पनीर बटर मसाला सैंडविच", price: 230 },
+                    { name: "स्पेशल सैंडविच", price: 250 }
+                ]
+            },
+            {
+                id: "burger",
+                category: "🍔 बर्गर (Burger)",
+                available: true,
+                items: [
+                    { name: "वेज बर्गर", price: 100 },
+                    { name: "ऑनियन बर्गर", price: 130 },
+                    { name: "चीज बर्गर", price: 150 },
+                    { name: "पनीर चीज़ बर्गर", price: 170 },
+                    { name: "तंदूरी बर्गर", price: 180 },
+                    { name: "वेज चिली चीज़ मिल्ड बर्गर", price: 180 },
+                    { name: "डबल पेटी बर्गर", price: 200 },
+                    { name: "पेटी शेजवान चीज़ मिल्ड बर्गर", price: 220 },
+                    { name: "स्पेशल बर्गर", price: 250 }
+                ]
+            },
+            {
+                id: "fries",
+                category: "🍟 फ्रेंच फ्राइज़ (French Fries)",
+                available: true,
+                items: [
+                    { name: "फ्रेंच फ्राइज", price: 150 },
+                    { name: "मसाला फ्राइज", price: 170 },
+                    { name: "चिली पटेटो", price: 180 },
+                    { name: "हनी चिली पटेटो", price: 200 },
+                    { name: "पेरी पेरी ड्राई फ्राइज", price: 220 },
+                    { name: "लोडेड फ्राइज", price: 230 },
+                    { name: "चीज़ चिली फ्राइज", price: 240 },
+                    { name: "पनीर चिली", price: 250 }
+                ]
+            },
+            {
+                id: "maggi",
+                category: "🍜 मैगी (Maggi)",
+                available: true,
+                items: [
+                    { name: "प्लेन मैगी", price: 100 },
+                    { name: "वेज मैगी", price: 120 },
+                    { name: "कॉर्न मैगी", price: 130 },
+                    { name: "चीज कॉर्न मैगी", price: 140 },
+                    { name: "बटर मैगी", price: 150 },
+                    { name: "स्पेशल मैगी", price: 170 }
+                ]
+            },
+            {
+                id: "noodles",
+                category: "🍝 नूडल्स (Noodles)",
+                available: true,
+                items: [
+                    { name: "वेज चाउमीन", price: 100 },
+                    { name: "हक्का नूडल्स", price: 130 },
+                    { name: "चीज नूडल्स", price: 150 },
+                    { name: "मंचूरियन मिक्स नूडल्स", price: 170 },
+                    { name: "पनीर नूडल्स", price: 180 },
+                    { name: "स्पेशल नूडल्स", price: 200 }
+                ]
+            },
+            {
+                id: "momos",
+                category: "🥟 मोमोज़ (Momos)",
+                available: false,
+                items: [
+                    { name: "वेज मोमोज़", price: 100 },
+                    { name: "फ्राइड मोमोज़", price: 120 },
+                    { name: "चीज मोमोज़", price: 130 },
+                    { name: "कुरकुरे मोमोज़", price: 140 },
+                    { name: "कुरकुरे ग्रेवी मोमोज़", price: 150 },
+                    { name: "चिली मोमोज़", price: 160 },
+                    { name: "तंदूरी मोमोज़", price: 170 },
+                    { name: "स्पेशल मोमोज़", price: 180 }
+                ]
+            },
+            {
+                id: "manchurian",
+                category: "🥣 मंचूरियन (Manchurian)",
+                available: false,
+                items: [
+                    { name: "वेज मंचूरियन", price: 100 },
+                    { name: "मंचूरियन ड्राई", price: 120 },
+                    { name: "चीज मंचूरियन", price: 130 },
+                    { name: "चिली मंचूरियन", price: 140 },
+                    { name: "तंदूरी मंचूरियन", price: 150 },
+                    { name: "स्पेशल मंचूरियन", price: 170 }
+                ]
+            },
+            {
+                id: "shakes",
+                category: "🥤 शेक (Shakes)",
+                available: true,
+                items: [
+                    { name: "मैंगो शेक", price: 80 },
+                    { name: "पाइनएप्पल शेक", price: 80 },
+                    { name: "बनाना शेक", price: 100 },
+                    { name: "ऑरेंज शेक", price: 100 },
+                    { name: "कोल्ड कॉफी", price: 100 },
+                    { name: "गुलाब शेक", price: 110 },
+                    { name: "लीची शेक", price: 110 },
+                    { name: "वनीला शेक", price: 110 },
+                    { name: "पान पसंद शेक", price: 110 },
+                    { name: "ब्लैक करेंट शेक", price: 110 },
+                    { name: "चॉकलेट शेक", price: 120 },
+                    { name: "ओरियो शेक", price: 130 },
+                    { name: "केसर बादाम शेक", price: 150 },
+                    { name: "बटर स्कॉच शेक", price: 150 },
+                    { name: "स्ट्रॉबेरी शेक", price: 160 },
+                    { name: "ठंडाई शेक", price: 160 },
+                    { name: "केसर इलायची शेक", price: 170 },
+                    { name: "मिक्स स्पेशल शेक", price: 180 }
+                ]
+            },
+            {
+                id: "juice",
+                category: "🧃 जूस (Juice)",
+                available: true,
+                items: [
+                    { name: "गन्ने का रस (छोटा)", price: 20 },
+                    { name: "गन्ने का रस (मध्यम)", price: 30 },
+                    { name: "गन्ने का रस (बड़ा)", price: 50 },
+                    { name: "आम रस (छोटा)", price: 50 },
+                    { name: "आम रस (मध्यम)", price: 60 },
+                    { name: "आम रस (बड़ा)", price: 70 },
+                    { name: "मौसमी जूस (छोटा)", price: 30 },
+                    { name: "मौसमी जूस (मध्यम)", price: 50 },
+                    { name: "मौसमी जूस (बड़ा)", price: 70 }
+                ]
+            },
+            {
+                id: "tea_coffee",
+                category: "☕ चाय और कॉफी",
+                available: true,
+                items: [
+                    { name: "चाय (छोटा)", price: 10 },
+                    { name: "चाय (मध्यम)", price: 15 },
+                    { name: "चाय (बड़ा)", price: 20 },
+                    { name: "कॉफी (छोटा)", price: 15 },
+                    { name: "कॉफी (मध्यम)", price: 20 },
+                    { name: "कॉफी (बड़ा)", price: 30 }
                 ]
             }
         ];
 
         const cart = {};
         const menuDiv = document.getElementById("menu");
+        const navDiv = document.getElementById("catNav");
         let itemId = 0;
 
         menuData.forEach(group => {
+            const navLink = document.createElement("a");
+            navLink.href = `#${group.id}`;
+            navLink.innerText = group.category.split(" (")[0];
+            navDiv.appendChild(navLink);
+
             const catTitle = document.createElement("div");
+            catTitle.id = group.id;
             catTitle.className = "category-title";
-            catTitle.innerText = group.category;
+            catTitle.innerHTML = group.available
+                ? `<span>${group.category}</span>`
+                : `<span>${group.category}</span> <span class="unavail-badge">Unavailable</span>`;
             menuDiv.appendChild(catTitle);
 
             group.items.forEach(item => {
                 const currentId = itemId++;
-                cart[currentId] = { name: item.name, price: item.price, qty: 0 };
+                if (group.available) {
+                    cart[currentId] = { name: item.name, price: item.price, qty: 0 };
+                }
 
                 const card = document.createElement("div");
-                card.className = "menu-item";
-                card.innerHTML = `
-                    <div class="item-info">
-                        <h3>${item.name}</h3>
-                        <span>₹${item.price}</span>
-                    </div>
-                    <div class="qty-box">
-                        <button onclick="updateQty(${currentId}, -1)">-</button>
-                        <b id="qty-${currentId}">0</b>
-                        <button onclick="updateQty(${currentId}, 1)">+</button>
-                    </div>
-                `;
+                card.className = group.available ? "menu-item" : "menu-item unavailable";
+                card.innerHTML = group.available
+                    ? `
+                        <div class="item-info">
+                            <h3>${item.name}</h3>
+                            <span>₹${item.price}</span>
+                        </div>
+                        <div class="qty-box">
+                            <button onclick="updateQty(${currentId}, -1)">-</button>
+                            <b id="qty-${currentId}">0</b>
+                            <button onclick="updateQty(${currentId}, 1)">+</button>
+                        </div>
+                    `
+                    : `
+                        <div class="item-info">
+                            <h3>${item.name}</h3>
+                            <span>₹${item.price}</span>
+                            <small>Currently Unavailable</small>
+                        </div>
+                    `;
                 menuDiv.appendChild(card);
             });
         });
@@ -195,10 +446,13 @@
             document.getElementById(`qty-${id}`).innerText = cart[id].qty;
 
             let total = 0;
+            let count = 0;
             Object.values(cart).forEach(item => {
                 total += item.price * item.qty;
+                count += item.qty;
             });
             document.getElementById("totalPrice").innerText = total;
+            document.getElementById("totalItems").innerText = count;
         }
 
         function sendWhatsApp() {
@@ -206,14 +460,14 @@
             const table = document.getElementById("tableNo").value.trim();
 
             if (!name) {
-                alert("Kripya apna naam likhein!");
+                alert("कृपया अपना नाम लिखें! (Please enter your name)");
                 document.getElementById("custName").focus();
                 return;
             }
 
-            let orderText = `*Naya Cafe Order!* ☕\n`;
-            orderText += `*Naam:* ${name}\n`;
-            if (table) orderText += `*Table:* ${table}\n`;
+            let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
+            orderText += `*नाम:* ${name}\n`;
+            if (table) orderText += `*टेबल/पता:* ${table}\n`;
             orderText += `\n*Order Details:*\n`;
 
             let total = 0;
@@ -229,7 +483,7 @@
             });
 
             if (!hasItems) {
-                alert("Kripya kam se kam ek item select karein!");
+                alert("कृपया कम से कम एक आइटम चुनें! (Please select at least one item)");
                 return;
             }
 
