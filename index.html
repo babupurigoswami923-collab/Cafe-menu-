@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>कृष्णा फूड दरबार - Digital Menu</title>
+    <!-- Leaflet Free Map CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -50,6 +53,27 @@
             border-radius: 20px;
             margin: 2px;
         }
+        .welcome-banner {
+            display: none;
+            background: #1f2e1f;
+            border: 1px solid #4caf50;
+            color: #c8e6c9;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-banner button {
+            background: transparent;
+            color: #ffd700;
+            border: 1px solid #ffd700;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+        }
         .customer-form {
             background: #1d1814;
             border: 1px solid #5c4623;
@@ -89,7 +113,7 @@
         }
         .form-row {
             display: grid;
-            grid-template-columns: 1.4fr 1fr;
+            grid-template-columns: 1.3fr 1fr;
             gap: 8px;
         }
         .customer-form input {
@@ -104,9 +128,118 @@
         }
         .customer-form input:last-child { margin-bottom: 0; }
 
-        .search-box {
+        /* Map Picker Box */
+        .map-picker-box {
+            margin-top: 6px;
             margin-bottom: 10px;
+            background: #12100e;
+            border: 1px solid #5c4623;
+            border-radius: 10px;
+            padding: 8px;
         }
+        .gps-btn {
+            width: 100%;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        #pickerMap {
+            width: 100%;
+            height: 210px;
+            border-radius: 8px;
+            z-index: 1;
+        }
+        .coord-note {
+            font-size: 11px;
+            color: #81c784;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* Live Tracking Card */
+        .track-card {
+            display: none;
+            background: #1d1814;
+            border: 1.5px solid #d4af37;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .track-header h3 { margin: 0; color: #ffd700; font-size: 16px; }
+        .track-status {
+            background: #d4af37;
+            color: #12100e;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        .timer-box {
+            background: #12100e;
+            border: 1px solid #5c4623;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 10px;
+            color: #e6d8b5;
+        }
+        .timer-box b { color: #ffd700; font-size: 16px; }
+        #liveTrackMap {
+            width: 100%;
+            height: 240px;
+            border-radius: 10px;
+            border: 1px solid #5c4623;
+            z-index: 1;
+        }
+
+        /* Rider Dashboard */
+        #riderPanel { display: none; }
+        .rider-order {
+            background: #1d1814;
+            border: 1px solid #d4af37;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .rider-order h4 { margin: 0 0 6px 0; color: #ffd700; font-size: 15px; }
+        .rider-order p { margin: 3px 0; font-size: 13px; color: #e6d8b5; }
+        .rider-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .rider-btns button, .rider-btns a {
+            flex: 1;
+            min-width: 110px;
+            padding: 9px 6px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-ready { background: #f57c00; color: #fff; }
+        .btn-live { background: #1976d2; color: #fff; }
+        .btn-done { background: #2e7d32; color: #fff; }
+        .btn-map { background: #5c4623; color: #ffd700; }
+
+        .search-box { margin-bottom: 10px; }
         .search-box input {
             width: 100%;
             padding: 11px 14px;
@@ -118,13 +251,7 @@
             outline: none;
         }
         .search-box input:focus { border-color: #d4af37; }
-
-        .tip-text {
-            text-align: center;
-            font-size: 11.5px;
-            color: #d6cbb8;
-            margin: 0 0 10px 0;
-        }
+        .tip-text { text-align: center; font-size: 11.5px; color: #d6cbb8; margin: 0 0 10px 0; }
         .category-nav {
             display: flex;
             gap: 8px;
@@ -174,159 +301,78 @@
             align-items: center;
             gap: 10px;
         }
-        .menu-item.unavailable {
-            opacity: 0.5;
-            border-color: #3a2323;
-        }
-        .item-click {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            cursor: pointer;
-        }
+        .menu-item.unavailable { opacity: 0.5; border-color: #3a2323; }
+        .item-click { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
         .item-thumb {
-            width: 50px;
-            height: 50px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 1px solid #5c4623;
-            flex-shrink: 0;
+            width: 50px; height: 50px; border-radius: 8px;
+            object-fit: cover; border: 1px solid #5c4623; flex-shrink: 0;
         }
         .item-info h3 {
-            margin: 0 0 3px 0;
-            font-size: 15px;
-            color: #fff8e7;
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
+            margin: 0 0 3px 0; font-size: 15px; color: #fff8e7;
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
         }
         .best-tag {
-            background: #d4af37;
-            color: #12100e;
-            font-size: 10px;
-            font-weight: bold;
-            padding: 1px 6px;
-            border-radius: 6px;
+            background: #d4af37; color: #12100e; font-size: 10px;
+            font-weight: bold; padding: 1px 6px; border-radius: 6px;
         }
         .item-info span { color: #81c784; font-weight: bold; font-size: 14px; }
         .item-info small { display: block; color: #e57373; font-size: 11px; margin-top: 2px; }
         .tap-hint { color: #d4af37 !important; font-size: 11px; }
-
         .qty-box { display: flex; align-items: center; gap: 8px; }
         .qty-box button {
-            background: #d4af37;
-            color: #12100e;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #d4af37; color: #12100e; border: none;
+            width: 30px; height: 30px; border-radius: 8px;
+            font-size: 18px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
         }
         .qty-box b { min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
-
         .bottom-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #1a1511;
-            border-top: 1.5px solid #d4af37;
-            padding: 10px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            z-index: 100;
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #1a1511; border-top: 1.5px solid #d4af37;
+            padding: 10px 12px; display: flex; justify-content: space-between;
+            align-items: center; gap: 8px; z-index: 100;
         }
         .total-info { font-size: 11.5px; color: #d6cbb8; }
         .total-info b { display: block; font-size: 18px; color: #ffd700; }
         .bottom-actions { display: flex; align-items: center; gap: 8px; }
         .reset-btn {
-            background: #2c241d;
-            color: #f0d37d;
-            border: 1px solid #5c4623;
-            padding: 11px 12px;
-            font-size: 13px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
+            background: #2c241d; color: #f0d37d; border: 1px solid #5c4623;
+            padding: 11px 12px; font-size: 13px; font-weight: bold;
+            border-radius: 10px; cursor: pointer;
         }
         .order-btn {
-            background: #25D366;
-            color: #fff;
-            border: none;
-            padding: 11px 15px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            white-space: nowrap;
+            background: #25D366; color: #fff; border: none;
+            padding: 11px 15px; font-size: 14px; font-weight: bold;
+            border-radius: 10px; cursor: pointer; white-space: nowrap;
         }
-
-        /* Photo Popup Modal */
         .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 200;
-            justify-content: center;
-            align-items: center;
-            padding: 18px;
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85); z-index: 200;
+            justify-content: center; align-items: center; padding: 18px;
         }
         .modal-overlay.active { display: flex; }
         .modal-card {
-            background: #1d1814;
-            border: 1.5px solid #d4af37;
-            border-radius: 16px;
-            max-width: 360px;
-            width: 100%;
-            overflow: hidden;
-            position: relative;
-            text-align: center;
+            background: #1d1814; border: 1.5px solid #d4af37;
+            border-radius: 16px; max-width: 360px; width: 100%;
+            overflow: hidden; position: relative; text-align: center;
         }
         .modal-close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.75);
-            color: #fff;
-            border: 1px solid #d4af37;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            font-size: 18px;
-            cursor: pointer;
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #d4af37;
+            width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
         }
-        .modal-card img {
-            width: 100%;
-            height: 230px;
-            object-fit: cover;
-            display: block;
-        }
+        .modal-card img { width: 100%; height: 230px; object-fit: cover; display: block; }
         .modal-body { padding: 16px; }
         .modal-body h2 { margin: 0 0 6px 0; color: #ffd700; font-size: 20px; }
         .modal-body .m-price { color: #81c784; font-size: 18px; font-weight: bold; margin-bottom: 14px; }
         .modal-qty { display: flex; justify-content: center; align-items: center; gap: 16px; }
         .modal-qty button {
-            background: #d4af37;
-            color: #12100e;
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            font-size: 20px;
-            font-weight: bold;
-            cursor: pointer;
+            background: #d4af37; color: #12100e; border: none;
+            width: 36px; height: 36px; border-radius: 10px;
+            font-size: 20px; font-weight: bold; cursor: pointer;
         }
         .modal-qty b { font-size: 18px; min-width: 24px; color: #fff; }
+        .scooty-icon { font-size: 28px; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
     </style>
 </head>
 <body>
@@ -343,51 +389,91 @@
         <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
 
-    <div class="customer-form">
-        <label>ऑर्डर का प्रकार चुनें:</label>
-        <div class="order-type-group">
-            <button type="button" class="type-btn active" onclick="setOrderType('यहीं बैठकर खाना', this)">🍽️ यहीं बैठकर खाना</button>
-            <button type="button" class="type-btn" onclick="setOrderType('पैक करवाना', this)">🛍️ पैक करवाना</button>
-            <button type="button" class="type-btn" onclick="setOrderType('होम डिलीवरी', this)">🛵 होम डिलीवरी</button>
+    <!-- RIDER / DELIVERY BOY PANEL (?rider=1) -->
+    <div id="riderPanel">
+        <div class="customer-form">
+            <h2 style="margin:0 0 6px 0; color:#ffd700; font-size:18px;">🛵 डिलीवरी बॉय / कैफे पैनल</h2>
+            <p id="riderGpsStatus" style="margin:0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
         </div>
-
-        <div class="form-row">
-            <div>
-                <label for="custName">आपका नाम *</label>
-                <input type="text" id="custName" placeholder="अपना नाम लिखें...">
-            </div>
-            <div id="tableWrap">
-                <label for="tableNo">टेबल नं.</label>
-                <input type="text" id="tableNo" placeholder="जैसे: Table 3">
-            </div>
-        </div>
-
-        <div id="addressWrap" style="display:none; margin-bottom:10px;">
-            <label for="custAddress">डिलीवरी का पूरा पता *</label>
-            <input type="text" id="custAddress" placeholder="मकान नं., गली, मोहल्ला, लैंडमार्क...">
-        </div>
-
-        <label for="cookNote">कोई खास निर्देश (Optional)</label>
-        <input type="text" id="cookNote" placeholder="जैसे: कम मिर्च, बिना प्याज (जैन), एक्स्ट्रा चीज़...">
+        <div id="riderOrdersList"></div>
     </div>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" oninput="filterMenu()" placeholder="🔍 कोई भी आइटम खोजें (जैसे: pizza, cold coffee, चाय)...">
-    </div>
-
-    <p class="tip-text">💡 किसी भी आइटम के नाम या फोटो पर टैप करके बड़ी फोटो देखें</p>
-
-    <div class="category-nav" id="catNav"></div>
-    <div id="menu"></div>
-
-    <div class="bottom-bar">
-        <div class="total-info">
-            Total (<span id="totalItems">0</span> items)
-            <b>₹<span id="totalPrice">0</span></b>
+    <!-- CUSTOMER VIEW -->
+    <div id="customerApp">
+        <div class="welcome-banner" id="welcomeBanner">
+            <span id="welcomeText"></span>
+            <button type="button" onclick="clearProfile()">बदलें</button>
         </div>
-        <div class="bottom-actions">
-            <button class="reset-btn" onclick="resetCart()">Reset</button>
-            <button class="order-btn" onclick="sendWhatsApp()">📲 Order</button>
+
+        <!-- LIVE TRACKING CARD (shows after ordering) -->
+        <div class="track-card" id="trackCard">
+            <div class="track-header">
+                <h3>📍 लाइव ऑर्डर ट्रैकिंग</h3>
+                <span class="track-status" id="trackStatusBadge">ऑर्डर मिला</span>
+            </div>
+            <div class="timer-box" id="timerBox">
+                अनुमानित समय: <b id="countdownText">10:00</b> मिनट
+            </div>
+            <div id="liveTrackMap"></div>
+            <button type="button" onclick="stopTracking()" style="width:100%; margin-top:8px; padding:8px; border-radius:8px; border:1px solid #5c4623; background:#12100e; color:#f0d37d; font-size:12px; cursor:pointer;">ट्रैकिंग बंद करें</button>
+        </div>
+
+        <div class="customer-form">
+            <label>ऑर्डर का प्रकार चुनें:</label>
+            <div class="order-type-group">
+                <button type="button" class="type-btn active" onclick="setOrderType('यहीं बैठकर खाना', this)">🍽️ यहीं बैठकर खाना</button>
+                <button type="button" class="type-btn" onclick="setOrderType('पैक करवाना', this)">🛍️ पैक करवाना</button>
+                <button type="button" class="type-btn" onclick="setOrderType('होम डिलीवरी', this)">🛵 होम डिलीवरी</button>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="custName">आपका नाम *</label>
+                    <input type="text" id="custName" placeholder="अपना नाम लिखें...">
+                </div>
+                <div id="tableWrap">
+                    <label for="tableNo">टेबल नं.</label>
+                    <input type="text" id="tableNo" placeholder="जैसे: Table 3">
+                </div>
+                <div id="phoneWrap" style="display:none;">
+                    <label for="custPhone">मोबाइल नं. *</label>
+                    <input type="tel" id="custPhone" placeholder="10 अंक का नंबर">
+                </div>
+            </div>
+
+            <div id="addressWrap" style="display:none;">
+                <label for="custAddress">डिलीवरी का पूरा पता *</label>
+                <input type="text" id="custAddress" placeholder="मकान नं., गली, मोहल्ला, लैंडमार्क...">
+
+                <div class="map-picker-box">
+                    <button type="button" class="gps-btn" onclick="useMyGPS()">📍 मेरी लाइव लोकेशन उठाएं (GPS)</button>
+                    <div id="pickerMap"></div>
+                    <div class="coord-note" id="coordText">मैप पर टैप या पिन खिसका कर लोकेशन सेट करें</div>
+                </div>
+            </div>
+
+            <label for="cookNote">कोई खास निर्देश (Optional)</label>
+            <input type="text" id="cookNote" placeholder="जैसे: कम मिर्च, बिना प्याज (जैन), एक्स्ट्रा चीज़...">
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" oninput="filterMenu()" placeholder="🔍 कोई भी आइटम खोजें (जैसे: pizza, cold coffee, चाय)...">
+        </div>
+
+        <p class="tip-text">💡 किसी भी आइटम के नाम या फोटो पर टैप करके बड़ी फोटो देखें</p>
+
+        <div class="category-nav" id="catNav"></div>
+        <div id="menu"></div>
+
+        <div class="bottom-bar">
+            <div class="total-info">
+                Total (<span id="totalItems">0</span> items)
+                <b>₹<span id="totalPrice">0</span></b>
+            </div>
+            <div class="bottom-actions">
+                <button class="reset-btn" onclick="resetCart()">Reset</button>
+                <button class="order-btn" onclick="sendWhatsApp()">📲 Order</button>
+            </div>
         </div>
     </div>
 
@@ -409,16 +495,65 @@
     </div>
 
     <script>
-        // Cafe WhatsApp Number (91 ke saath, bina space ya + ke)
         const CAFE_WHATSAPP = "919610752901";
+        const FIREBASE_DB_URL = "https://krishna-food-darbar-default-rtdb.asia-southeast1.firebasedatabase.app";
+        // Baytu default coordinates
+        const BAYTU_LAT = 25.8856;
+        const BAYTU_LNG = 71.7712;
 
         let selectedOrderType = "यहीं बैठकर खाना";
+        let pickedLat = BAYTU_LAT;
+        let pickedLng = BAYTU_LNG;
+        let pickerMap = null;
+        let pickerMarker = null;
 
-        // Auto-fill Table Number from URL (e.g. ?table=4)
+        let liveMap = null;
+        let custPin = null;
+        let scootyPin = null;
+        let trackInterval = null;
+        let timerInterval = null;
+        let gpsWatchId = null;
+
         const urlParams = new URLSearchParams(window.location.search);
-        const tableParam = urlParams.get("table");
-        if (tableParam) {
-            document.getElementById("tableNo").value = `Table ${tableParam}`;
+        const isRider = urlParams.get("rider") === "1";
+
+        if (isRider) {
+            document.getElementById("customerApp").style.display = "none";
+            document.getElementById("riderPanel").style.display = "block";
+            startRiderDashboard();
+        } else {
+            initCustomerApp();
+        }
+
+        function initCustomerApp() {
+            const tableParam = urlParams.get("table");
+            if (tableParam) {
+                document.getElementById("tableNo").value = `Table ${tableParam}`;
+            }
+
+            // Load saved profile
+            const saved = JSON.parse(localStorage.getItem("kfd_profile") || "null");
+            if (saved && saved.name) {
+                document.getElementById("custName").value = saved.name;
+                if (saved.phone) document.getElementById("custPhone").value = saved.phone;
+                if (saved.address) document.getElementById("custAddress").value = saved.address;
+                document.getElementById("welcomeText").innerText = `🙏 नमस्ते ${saved.name}! आपकी प्रोफ़ाइल सेव है।`;
+                document.getElementById("welcomeBanner").style.display = "flex";
+            }
+
+            // Resume active tracking if any
+            const activeOrderId = localStorage.getItem("kfd_active_order");
+            if (activeOrderId) {
+                openLiveTracking(activeOrderId);
+            }
+        }
+
+        function clearProfile() {
+            localStorage.removeItem("kfd_profile");
+            document.getElementById("welcomeBanner").style.display = "none";
+            document.getElementById("custName").value = "";
+            document.getElementById("custPhone").value = "";
+            document.getElementById("custAddress").value = "";
         }
 
         function setOrderType(type, btn) {
@@ -428,197 +563,332 @@
 
             const isDelivery = (type === "होम डिलीवरी");
             document.getElementById("addressWrap").style.display = isDelivery ? "block" : "none";
+            document.getElementById("phoneWrap").style.display = isDelivery ? "block" : "none";
             document.getElementById("tableWrap").style.display = isDelivery ? "none" : "block";
+
+            if (isDelivery) {
+                setTimeout(initPickerMap, 100);
+            }
+        }
+
+        function initPickerMap() {
+            if (pickerMap) {
+                pickerMap.invalidateSize();
+                return;
+            }
+            pickerMap = L.map("pickerMap").setView([pickedLat, pickedLng], 15);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "© OpenStreetMap"
+            }).addTo(pickerMap);
+
+            pickerMarker = L.marker([pickedLat, pickedLng], { draggable: true }).addTo(pickerMap);
+            pickerMarker.on("dragend", function() {
+                const pos = pickerMarker.getLatLng();
+                pickedLat = pos.lat;
+                pickedLng = pos.lng;
+                document.getElementById("coordText").innerText = `✅ लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+            });
+            pickerMap.on("click", function(e) {
+                pickedLat = e.latlng.lat;
+                pickedLng = e.latlng.lng;
+                pickerMarker.setLatLng([pickedLat, pickedLng]);
+                document.getElementById("coordText").innerText = `✅ लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+            });
+        }
+
+        function useMyGPS() {
+            if (!navigator.geolocation) {
+                alert("आपके फोन में GPS सपोर्ट नहीं है।");
+                return;
+            }
+            document.getElementById("coordText").innerText = "लोकेशन खोजी जा रही है...";
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    pickedLat = pos.coords.latitude;
+                    pickedLng = pos.coords.longitude;
+                    if (pickerMap) {
+                        pickerMap.setView([pickedLat, pickedLng], 17);
+                        pickerMarker.setLatLng([pickedLat, pickedLng]);
+                    }
+                    document.getElementById("coordText").innerText = `✅ GPS लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+                },
+                () => {
+                    document.getElementById("coordText").innerText = "GPS अनुमति नहीं मिली — मैप पर टैप करके चुनें।";
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        // Firebase Helpers (REST API - super fast & lightweight)
+        async function fbPut(path, data) {
+            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+        }
+        async function fbPatch(path, data) {
+            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+        }
+        async function fbGet(path) {
+            const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+            return r.json();
+        }
+
+        // Customer Live Tracking
+        function openLiveTracking(orderId) {
+            document.getElementById("trackCard").style.display = "block";
+            if (!liveMap) {
+                liveMap = L.map("liveTrackMap").setView([BAYTU_LAT, BAYTU_LNG], 15);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(liveMap);
+            }
+            setTimeout(() => liveMap.invalidateSize(), 150);
+
+            if (trackInterval) clearInterval(trackInterval);
+            if (timerInterval) clearInterval(timerInterval);
+
+            const poll = async () => {
+                const order = await fbGet(`orders/${orderId}`);
+                if (!order) return;
+
+                document.getElementById("trackStatusBadge").innerText = order.status || "ऑर्डर मिला";
+
+                // 10-min countdown
+                if (order.readyAt) {
+                    const diff = Math.max(0, Math.floor((order.readyAt - Date.now()) / 1000));
+                    const m = String(Math.floor(diff / 60)).padStart(2, "0");
+                    const s = String(diff % 60).padStart(2, "0");
+                    document.getElementById("countdownText").innerText = diff > 0 ? `${m}:${s}` : "तैयार!";
+                }
+
+                if (order.lat && order.lng) {
+                    if (!custPin) {
+                        custPin = L.marker([order.lat, order.lng]).addTo(liveMap).bindPopup("आपकी लोकेशन");
+                    } else {
+                        custPin.setLatLng([order.lat, order.lng]);
+                    }
+                }
+
+                if (order.riderLat && order.riderLng) {
+                    const scootyIcon = L.divIcon({
+                        html: '<div class="scooty-icon">🛵</div>',
+                        className: "",
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    });
+                    if (!scootyPin) {
+                        scootyPin = L.marker([order.riderLat, order.riderLng], { icon: scootyIcon }).addTo(liveMap).bindPopup("डिलीवरी बॉय");
+                        liveMap.setView([order.riderLat, order.riderLng], 15);
+                    } else {
+                        scootyPin.setLatLng([order.riderLat, order.riderLng]);
+                    }
+                } else if (order.lat && order.lng) {
+                    liveMap.setView([order.lat, order.lng], 15);
+                }
+
+                if (order.status === "डिलीवर हो गया") {
+                    document.getElementById("timerBox").innerHTML = "✅ आपका ऑर्डर डिलीवर हो गया है! धन्यवाद 🙏";
+                }
+            };
+            poll();
+            trackInterval = setInterval(poll, 3500);
+        }
+
+        function stopTracking() {
+            localStorage.removeItem("kfd_active_order");
+            if (trackInterval) clearInterval(trackInterval);
+            document.getElementById("trackCard").style.display = "none";
+        }
+
+        // Rider Dashboard (?rider=1)
+        function startRiderDashboard() {
+            const listDiv = document.getElementById("riderOrdersList");
+            const loadOrders = async () => {
+                const data = await fbGet("orders");
+                if (!data) {
+                    listDiv.innerHTML = `<p style="text-align:center;color:#d6cbb8;">अभी कोई लाइव ऑर्डर नहीं है।</p>`;
+                    document.getElementById("riderGpsStatus").innerText = "कोई ऑर्डर नहीं।";
+                    return;
+                }
+                const entries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+                document.getElementById("riderGpsStatus").innerText = `कुल ऑर्डर: ${entries.length}`;
+                listDiv.innerHTML = entries.map(([id, o]) => `
+                    <div class="rider-order">
+                        <h4>${o.name} — ₹${o.total} <span style="float:right;color:#81c784;font-size:12px;">${o.status}</span></h4>
+                        <p><b>प्रकार:</b> ${o.orderType}</p>
+                        ${o.phone ? `<p><b>मोबाइल:</b> <a href="tel:${o.phone}" style="color:#ffd700;">${o.phone}</a></p>` : ""}
+                        ${o.address ? `<p><b>पता:</b> ${o.address}</p>` : ""}
+                        <p><b>आइटम:</b> ${o.itemsText}</p>
+                        <div class="rider-btns">
+                            ${o.lat ? `<a class="btn-map" target="_blank" href="https://www.google.com/maps?q=${o.lat},${o.lng}">🗺️ मैप खोलें</a>` : ""}
+                            <button class="btn-ready" onclick="updateOrderStatus('${id}', 'ऑर्डर तैयार')">✅ तैयार</button>
+                            <button class="btn-live" onclick="startLiveDelivery('${id}')">🛵 लाइव चलें</button>
+                            <button class="btn-done" onclick="finishDelivery('${id}')">🏁 डिलीवर</button>
+                        </div>
+                    </div>
+                `).join("");
+            };
+            loadOrders();
+            setInterval(loadOrders, 5000);
+        }
+
+        async function updateOrderStatus(id, status) {
+            await fbPatch(`orders/${id}`, { status });
+        }
+
+        function startLiveDelivery(id) {
+            if (!navigator.geolocation) {
+                alert("फोन में GPS चालू करें।");
+                return;
+            }
+            if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+            updateOrderStatus(id, "डिलीवरी बॉय निकल गया 🛵");
+            document.getElementById("riderGpsStatus").innerText = "🟢 लाइव स्कूटी GPS चालू है...";
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                pos => {
+                    fbPatch(`orders/${id}`, {
+                        riderLat: pos.coords.latitude,
+                        riderLng: pos.coords.longitude,
+                        status: "रास्ते में है 🛵"
+                    });
+                },
+                err => alert("GPS एरर: लोकेशन परमिशन चेक करें।"),
+                { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+            );
+        }
+
+        async function finishDelivery(id) {
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+            await fbPatch(`orders/${id}`, { status: "डिलीवर हो गया" });
+            document.getElementById("riderGpsStatus").innerText = "डिलीवरी पूरी हुई ✅";
         }
 
         const menuData = [
             {
-                id: "pizza",
-                category: "🍕 पिज़्ज़ा (Pizza)",
-                available: true,
+                id: "pizza", category: "🍕 पिज़्ज़ा (Pizza)", available: true,
                 img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80",
                 items: [
-                    { name: "वेज पिज़्ज़ा", price: 150 },
-                    { name: "ऑनियन पिज़्ज़ा", price: 170 },
-                    { name: "क्रीम कॉर्न पिज़्ज़ा", price: 170 },
-                    { name: "चीज कॉर्न पिज़्ज़ा", price: 180 },
-                    { name: "चिली मंचूरियन पिज़्ज़ा", price: 180 },
-                    { name: "पनीर चीज़ पिज़्ज़ा", price: 200 },
-                    { name: "मखनी पनीर पिज़्ज़ा", price: 210 },
-                    { name: "डबल चीज़ पिज़्ज़ा", price: 220 },
-                    { name: "पेरी पेरी पनीर पिज़्ज़ा", price: 230 },
-                    { name: "चिली पनीर पिज़्ज़ा", price: 240 },
-                    { name: "पनीर टिक्का पिज़्ज़ा", price: 250 },
-                    { name: "चीज़ बर्स्ट पिज़्ज़ा", price: 280 },
-                    { name: "तंदूरी पनीर पिज़्ज़ा", price: 290 },
-                    { name: "मशरूम चीज़ पिज़्ज़ा", price: 300 },
+                    { name: "वेज पिज़्ज़ा", price: 150 }, { name: "ऑनियन पिज़्ज़ा", price: 170 },
+                    { name: "क्रीम कॉर्न पिज़्ज़ा", price: 170 }, { name: "चीज कॉर्न पिज़्ज़ा", price: 180 },
+                    { name: "चिली मंचूरियन पिज़्ज़ा", price: 180 }, { name: "पनीर चीज़ पिज़्ज़ा", price: 200 },
+                    { name: "मखनी पनीर पिज़्ज़ा", price: 210 }, { name: "डबल चीज़ पिज़्ज़ा", price: 220 },
+                    { name: "पेरी पेरी पनीर पिज़्ज़ा", price: 230 }, { name: "चिली पनीर पिज़्ज़ा", price: 240 },
+                    { name: "पनीर टिक्का पिज़्ज़ा", price: 250 }, { name: "चीज़ बर्स्ट पिज़्ज़ा", price: 280 },
+                    { name: "तंदूरी पनीर पिज़्ज़ा", price: 290 }, { name: "मशरूम चीज़ पिज़्ज़ा", price: 300 },
                     { name: "स्पेशल पिज़्ज़ा", price: 320, best: true }
                 ]
             },
             {
-                id: "sandwich",
-                category: "🥪 सैंडविच (Sandwich)",
-                available: true,
+                id: "sandwich", category: "🥪 सैंडविच (Sandwich)", available: true,
                 img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80",
                 items: [
-                    { name: "ग्रिल सैंडविच", price: 100 },
-                    { name: "कॉर्न सैंडविच", price: 130 },
-                    { name: "चीज़ सैंडविच", price: 150 },
-                    { name: "चीज कॉर्न सैंडविच", price: 160 },
-                    { name: "ऑनियन टोमेटो चीज़ सैंडविच", price: 170 },
-                    { name: "पनीर चीज़ सैंडविच", price: 180 },
-                    { name: "तंदूरी पनीर सैंडविच", price: 200 },
-                    { name: "चिली चीज़ पनीर सैंडविच", price: 220 },
-                    { name: "पनीर बटर मसाला सैंडविच", price: 230 },
-                    { name: "स्पेशल सैंडविच", price: 250, best: true }
+                    { name: "ग्रिल सैंडविच", price: 100 }, { name: "कॉर्न सैंडविच", price: 130 },
+                    { name: "चीज़ सैंडविच", price: 150 }, { name: "चीज कॉर्न सैंडविच", price: 160 },
+                    { name: "ऑनियन टोमेटो चीज़ सैंडविच", price: 170 }, { name: "पनीर चीज़ सैंडविच", price: 180 },
+                    { name: "तंदूरी पनीर सैंडविच", price: 200 }, { name: "चिली चीज़ पनीर सैंडविच", price: 220 },
+                    { name: "पनीर बटर मसाला सैंडविच", price: 230 }, { name: "स्पेशल सैंडविच", price: 250, best: true }
                 ]
             },
             {
-                id: "burger",
-                category: "🍔 बर्गर (Burger)",
-                available: true,
+                id: "burger", category: "🍔 बर्गर (Burger)", available: true,
                 img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80",
                 items: [
-                    { name: "वेज बर्गर", price: 100 },
-                    { name: "ऑनियन बर्गर", price: 130 },
-                    { name: "चीज बर्गर", price: 150 },
-                    { name: "पनीर चीज़ बर्गर", price: 170 },
-                    { name: "तंदूरी बर्गर", price: 180 },
-                    { name: "वेज चिली चीज़ मिल्ड बर्गर", price: 180 },
-                    { name: "डबल पेटी बर्गर", price: 200 },
-                    { name: "पेटी शेजवान चीज़ मिल्ड बर्गर", price: 220 },
+                    { name: "वेज बर्गर", price: 100 }, { name: "ऑनियन बर्गर", price: 130 },
+                    { name: "चीज बर्गर", price: 150 }, { name: "पनीर चीज़ बर्गर", price: 170 },
+                    { name: "तंदूरी बर्गर", price: 180 }, { name: "वेज चिली चीज़ मिल्ड बर्गर", price: 180 },
+                    { name: "डबल पेटी बर्गर", price: 200 }, { name: "पेटी शेजवान चीज़ मिल्ड बर्गर", price: 220 },
                     { name: "स्पेशल बर्गर", price: 250 }
                 ]
             },
             {
-                id: "fries",
-                category: "🍟 फ्रेंच फ्राइज़ (French Fries)",
-                available: true,
+                id: "fries", category: "🍟 फ्रेंच फ्राइज़ (French Fries)", available: true,
                 img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80",
                 items: [
-                    { name: "फ्रेंच फ्राइज", price: 150 },
-                    { name: "मसाला फ्राइज", price: 170 },
-                    { name: "चिली पटेटो", price: 180 },
-                    { name: "हनी चिली पटेटो", price: 200 },
-                    { name: "पेरी पेरी ड्राई फ्राइज", price: 220 },
-                    { name: "लोडेड फ्राइज", price: 230 },
-                    { name: "चीज़ चिली फ्राइज", price: 240 },
-                    { name: "पनीर चिली", price: 250 }
+                    { name: "फ्रेंच फ्राइज", price: 150 }, { name: "मसाला फ्राइज", price: 170 },
+                    { name: "चिली पटेटो", price: 180 }, { name: "हनी चिली पटेटो", price: 200 },
+                    { name: "पेरी पेरी ड्राई फ्राइज", price: 220 }, { name: "लोडेड फ्राइज", price: 230 },
+                    { name: "चीज़ चिली फ्राइज", price: 240 }, { name: "पनीर चिली", price: 250 }
                 ]
             },
             {
-                id: "maggi",
-                category: "🍜 मैगी (Maggi)",
-                available: true,
+                id: "maggi", category: "🍜 मैगी (Maggi)", available: true,
                 img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&q=80",
                 items: [
-                    { name: "प्लेन मैगी", price: 100 },
-                    { name: "वेज मैगी", price: 120 },
-                    { name: "कॉर्न मैगी", price: 130 },
-                    { name: "चीज कॉर्न मैगी", price: 140 },
-                    { name: "बटर मैगी", price: 150 },
-                    { name: "स्पेशल मैगी", price: 170 }
+                    { name: "प्लेन मैगी", price: 100 }, { name: "वेज मैगी", price: 120 },
+                    { name: "कॉर्न मैगी", price: 130 }, { name: "चीज कॉर्न मैगी", price: 140 },
+                    { name: "बटर मैगी", price: 150 }, { name: "स्पेशल मैगी", price: 170 }
                 ]
             },
             {
-                id: "noodles",
-                category: "🍝 नूडल्स (Noodles)",
-                available: true,
+                id: "noodles", category: "🍝 नूडल्स (Noodles)", available: true,
                 img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&q=80",
                 items: [
-                    { name: "वेज चाउमीन", price: 100 },
-                    { name: "हक्का नूडल्स", price: 130 },
-                    { name: "चीज नूडल्स", price: 150 },
-                    { name: "मंचूरियन मिक्स नूडल्स", price: 170 },
-                    { name: "पनीर नूडल्स", price: 180 },
-                    { name: "स्पेशल नूडल्स", price: 200 }
+                    { name: "वेज चाउमीन", price: 100 }, { name: "हक्का नूडल्स", price: 130 },
+                    { name: "चीज नूडल्स", price: 150 }, { name: "मंचूरियन मिक्स नूडल्स", price: 170 },
+                    { name: "पनीर नूडल्स", price: 180 }, { name: "स्पेशल नूडल्स", price: 200 }
                 ]
             },
             {
-                id: "momos",
-                category: "🥟 मोमोज़ (Momos)",
-                available: false,
+                id: "momos", category: "🥟 मोमोज़ (Momos)", available: false,
                 img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&q=80",
                 items: [
-                    { name: "वेज मोमोज़", price: 100 },
-                    { name: "फ्राइड मोमोज़", price: 120 },
-                    { name: "चीज मोमोज़", price: 130 },
-                    { name: "कुरकुरे मोमोज़", price: 140 },
-                    { name: "कुरकुरे ग्रेवी मोमोज़", price: 150 },
-                    { name: "चिली मोमोज़", price: 160 },
-                    { name: "तंदूरी मोमोज़", price: 170 },
-                    { name: "स्पेशल मोमोज़", price: 180 }
+                    { name: "वेज मोमोज़", price: 100 }, { name: "फ्राइड मोमोज़", price: 120 },
+                    { name: "चीज मोमोज़", price: 130 }, { name: "कुरकुरे मोमोज़", price: 140 },
+                    { name: "कुरकुरे ग्रेवी मोमोज़", price: 150 }, { name: "चिली मोमोज़", price: 160 },
+                    { name: "तंदूरी मोमोज़", price: 170 }, { name: "स्पेशल मोमोज़", price: 180 }
                 ]
             },
             {
-                id: "manchurian",
-                category: "🥣 मंचूरियन (Manchurian)",
-                available: false,
+                id: "manchurian", category: "🥣 मंचूरियन (Manchurian)", available: false,
                 img: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&q=80",
                 items: [
-                    { name: "वेज मंचूरियन", price: 100 },
-                    { name: "मंचूरियन ड्राई", price: 120 },
-                    { name: "चीज मंचूरियन", price: 130 },
-                    { name: "चिली मंचूरियन", price: 140 },
-                    { name: "तंदूरी मंचूरियन", price: 150 },
-                    { name: "स्पेशल मंचूरियन", price: 170 }
+                    { name: "वेज मंचूरियन", price: 100 }, { name: "मंचूरियन ड्राई", price: 120 },
+                    { name: "चीज मंचूरियन", price: 130 }, { name: "चिली मंचूरियन", price: 140 },
+                    { name: "तंदूरी मंचूरियन", price: 150 }, { name: "स्पेशल मंचूरियन", price: 170 }
                 ]
             },
             {
-                id: "shakes",
-                category: "🥤 शेक (Shakes)",
-                available: true,
+                id: "shakes", category: "🥤 शेक (Shakes)", available: true,
                 img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80",
                 items: [
-                    { name: "मैंगो शेक", price: 80 },
-                    { name: "पाइनएप्पल शेक", price: 80 },
-                    { name: "बनाना शेक", price: 100 },
-                    { name: "ऑरेंज शेक", price: 100 },
-                    { name: "कोल्ड कॉफी", price: 100, best: true },
-                    { name: "गुलाब शेक", price: 110 },
-                    { name: "लीची शेक", price: 110 },
-                    { name: "वनीला शेक", price: 110 },
-                    { name: "पान पसंद शेक", price: 110 },
-                    { name: "ब्लैक करेंट शेक", price: 110 },
-                    { name: "चॉकलेट शेक", price: 120 },
-                    { name: "ओरियो शेक", price: 130 },
-                    { name: "केसर बादाम शेक", price: 150 },
-                    { name: "बटर स्कॉच शेक", price: 150 },
-                    { name: "स्ट्रॉबेरी शेक", price: 160 },
-                    { name: "ठंडाई शेक", price: 160 },
-                    { name: "केसर इलायची शेक", price: 170 },
-                    { name: "मिक्स स्पेशल शेक", price: 180 }
+                    { name: "मैंगो शेक", price: 80 }, { name: "पाइनएप्पल शेक", price: 80 },
+                    { name: "बनाना शेक", price: 100 }, { name: "ऑरेंज शेक", price: 100 },
+                    { name: "कोल्ड कॉफी", price: 100, best: true }, { name: "गुलाब शेक", price: 110 },
+                    { name: "लीची शेक", price: 110 }, { name: "वनीला शेक", price: 110 },
+                    { name: "पान पसंद शेक", price: 110 }, { name: "ब्लैक करेंट शेक", price: 110 },
+                    { name: "चॉकलेट शेक", price: 120 }, { name: "ओरियो शेक", price: 130 },
+                    { name: "केसर बादाम शेक", price: 150 }, { name: "बटर स्कॉच शेक", price: 150 },
+                    { name: "स्ट्रॉबेरी शेक", price: 160 }, { name: "ठंडाई शेक", price: 160 },
+                    { name: "केसर इलायची शेक", price: 170 }, { name: "मिक्स स्पेशल शेक", price: 180 }
                 ]
             },
             {
-                id: "juice",
-                category: "🧃 जूस (Juice)",
-                available: true,
+                id: "juice", category: "🧃 जूस (Juice)", available: true,
                 img: "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600&q=80",
                 items: [
-                    { name: "गन्ने का रस (छोटा)", price: 20 },
-                    { name: "गन्ने का रस (मध्यम)", price: 30 },
-                    { name: "गन्ने का रस (बड़ा)", price: 50 },
-                    { name: "आम रस (छोटा)", price: 50 },
-                    { name: "आम रस (मध्यम)", price: 60 },
-                    { name: "आम रस (बड़ा)", price: 70 },
-                    { name: "मौसमी जूस (छोटा)", price: 30 },
-                    { name: "मौसमी जूस (मध्यम)", price: 50 },
+                    { name: "गन्ने का रस (छोटा)", price: 20 }, { name: "गन्ने का रस (मध्यम)", price: 30 },
+                    { name: "गन्ने का रस (बड़ा)", price: 50 }, { name: "आम रस (छोटा)", price: 50 },
+                    { name: "आम रस (मध्यम)", price: 60 }, { name: "आम रस (बड़ा)", price: 70 },
+                    { name: "मौसमी जूस (छोटा)", price: 30 }, { name: "मौसमी जूस (मध्यम)", price: 50 },
                     { name: "मौसमी जूस (बड़ा)", price: 70 }
                 ]
             },
             {
-                id: "tea_coffee",
-                category: "☕ चाय और कॉफी",
-                available: true,
+                id: "tea_coffee", category: "☕ चाय और कॉफी", available: true,
                 img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&q=80",
                 items: [
-                    { name: "चाय (छोटा)", price: 10 },
-                    { name: "चाय (मध्यम)", price: 15, best: true },
-                    { name: "चाय (बड़ा)", price: 20 },
-                    { name: "कॉफी (छोटा)", price: 15 },
-                    { name: "कॉफी (मध्यम)", price: 20 },
-                    { name: "कॉफी (बड़ा)", price: 30 }
+                    { name: "चाय (छोटा)", price: 10 }, { name: "चाय (मध्यम)", price: 15, best: true },
+                    { name: "चाय (बड़ा)", price: 20 }, { name: "कॉफी (छोटा)", price: 15 },
+                    { name: "कॉफी (मध्यम)", price: 20 }, { name: "कॉफी (बड़ा)", price: 30 }
                 ]
             }
         ];
@@ -652,15 +922,13 @@
                 if (group.available) {
                     cart[currentId] = { name: item.name, price: item.price, qty: 0, img: photoUrl };
                 }
-
                 const card = document.createElement("div");
                 card.className = group.available ? "menu-item" : "menu-item unavailable";
                 card.dataset.name = (item.name + " " + group.category).toLowerCase();
                 const bestBadge = item.best ? `<span class="best-tag">⭐ Best Seller</span>` : "";
 
                 card.innerHTML = group.available
-                    ? `
-                        <div class="item-click" onclick="openModal(${currentId})">
+                    ? `<div class="item-click" onclick="openModal(${currentId})">
                             <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
                             <div class="item-info">
                                 <h3>${item.name} ${bestBadge}</h3>
@@ -672,21 +940,17 @@
                             <button onclick="updateQty(${currentId}, -1)">-</button>
                             <b id="qty-${currentId}">0</b>
                             <button onclick="updateQty(${currentId}, 1)">+</button>
-                        </div>
-                    `
-                    : `
-                        <div class="item-click">
+                        </div>`
+                    : `<div class="item-click">
                             <img class="item-thumb" src="${photoUrl}" alt="${item.name}">
                             <div class="item-info">
                                 <h3>${item.name}</h3>
                                 <span>₹${item.price}</span>
                                 <small>Currently Unavailable</small>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                 catSection.appendChild(card);
             });
-
             menuDiv.appendChild(catSection);
         });
 
@@ -729,8 +993,7 @@
         }
 
         function refreshTotals() {
-            let total = 0;
-            let count = 0;
+            let total = 0, count = 0;
             Object.values(cart).forEach(item => {
                 total += item.price * item.qty;
                 count += item.qty;
@@ -748,58 +1011,95 @@
             refreshTotals();
         }
 
-        function sendWhatsApp() {
+        async function sendWhatsApp() {
             const name = document.getElementById("custName").value.trim();
+            const phone = document.getElementById("custPhone").value.trim();
             const table = document.getElementById("tableNo").value.trim();
             const address = document.getElementById("custAddress").value.trim();
             const note = document.getElementById("cookNote").value.trim();
 
             if (!name) {
-                alert("कृपया अपना नाम लिखें! (Please enter your name)");
+                alert("कृपया अपना नाम लिखें!");
                 document.getElementById("custName").focus();
                 return;
             }
-
-            if (selectedOrderType === "होम डिलीवरी" && !address) {
-                alert("कृपया डिलीवरी का पूरा पता लिखें!");
-                document.getElementById("custAddress").focus();
-                return;
-            }
-
-            let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
-            orderText += `*प्रकार:* ${selectedOrderType}\n`;
-            orderText += `*नाम:* ${name}\n`;
             if (selectedOrderType === "होम डिलीवरी") {
-                orderText += `*पूरा पता:* ${address}\n`;
-            } else if (table) {
-                orderText += `*टेबल नं.:* ${table}\n`;
+                if (!phone || phone.length < 10) {
+                    alert("कृपया सही 10 अंकों का मोबाइल नंबर लिखें!");
+                    document.getElementById("custPhone").focus();
+                    return;
+                }
+                if (!address) {
+                    alert("कृपया डिलीवरी का पूरा पता लिखें!");
+                    document.getElementById("custAddress").focus();
+                    return;
+                }
             }
-            if (note) orderText += `*खास निर्देश:* ${note}\n`;
-            orderText += `\n*Order Details:*\n`;
 
             let total = 0;
             let hasItems = false;
+            const itemList = [];
 
             Object.values(cart).forEach(item => {
                 if (item.qty > 0) {
                     hasItems = true;
                     const sub = item.price * item.qty;
                     total += sub;
-                    orderText += `• ${item.name} x ${item.qty} = ₹${sub}\n`;
+                    itemList.push(`${item.name} x ${item.qty} = ₹${sub}`);
                 }
             });
 
             if (!hasItems) {
-                alert("कृपया कम से कम एक आइटम चुनें! (Please select at least one item)");
+                alert("कृपया कम से कम एक आइटम चुनें!");
                 return;
             }
 
-            orderText += `\n*Total Bill: ₹${total}*`;
+            // Save Customer Profile locally
+            localStorage.setItem("kfd_profile", JSON.stringify({ name, phone, address }));
 
-            const url = `https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`;
-            window.open(url, "_blank");
+            const orderId = "ORD" + Date.now();
+            const orderObj = {
+                name,
+                phone: phone || "",
+                orderType: selectedOrderType,
+                table: table || "",
+                address: address || "",
+                note: note || "",
+                itemsText: itemList.join(", "),
+                total,
+                status: "ऑर्डर मिला (बन रहा है)",
+                createdAt: Date.now(),
+                readyAt: Date.now() + 10 * 60 * 1000,
+                lat: selectedOrderType === "होम डिलीवरी" ? pickedLat : null,
+                lng: selectedOrderType === "होम डिलीवरी" ? pickedLng : null
+            };
+
+            try {
+                await fbPut(`orders/${orderId}`, orderObj);
+                if (selectedOrderType === "होम डिलीवरी") {
+                    localStorage.setItem("kfd_active_order", orderId);
+                    openLiveTracking(orderId);
+                }
+            } catch (e) {
+                console.log("Firebase save error:", e);
+            }
+
+            let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
+            orderText += `*प्रकार:* ${selectedOrderType}\n`;
+            orderText += `*नाम:* ${name}\n`;
+            if (selectedOrderType === "होम डिलीवरी") {
+                orderText += `*मोबाइल:* ${phone}\n`;
+                orderText += `*पूरा पता:* ${address}\n`;
+                orderText += `*Google Map लोकेशन:* https://www.google.com/maps?q=${pickedLat},${pickedLng}\n`;
+            } else if (table) {
+                orderText += `*टेबल नं.:* ${table}\n`;
+            }
+            if (note) orderText += `*खास निर्देश:* ${note}\n`;
+            orderText += `\n*Order Details:*\n` + itemList.map(i => `• ${i}`).join("\n");
+            orderText += `\n\n*Total Bill: ₹${total}*`;
+
+            window.open(`https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`, "_blank");
         }
     </script>
-
 </body>
 </html>
