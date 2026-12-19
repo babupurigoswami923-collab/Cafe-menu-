@@ -2,7 +2,7 @@
   "name": "KFD Rider App",
   "short_name": "KFD Rider",
   "description": "कृष्णा फूड दरबार - Delivery Boy & Owner App",
-  "start_url": "./index.html?rider=1",
+    "start_url": "./rider.html",
   "display": "standalone",
   "background_color": "#12100e",
   "theme_color": "#d4af37",
