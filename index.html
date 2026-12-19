@@ -526,6 +526,8 @@
         const isRider = urlParams.get("rider") === "1";
 
         if (isRider) {
+            document.querySelector('link[rel="manifest"]').setAttribute('href', 'rider-manifest.json');
+            document.getElementById('pwaInstallBtn').innerText = '📲 Rider App Install Karein (Free & Safe)';
             document.getElementById("customerApp").style.display = "none";
             document.getElementById("riderPanel").style.display = "block";
             startRiderDashboard();
