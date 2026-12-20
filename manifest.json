@@ -1,6 +1,6 @@
 {
-  "name": "कृष्णा फूड दरबार",
-  "short_name": "KFD Baytu",
+  "name": "Krishna Food Darbar",
+  "short_name": "Krishna Food Darbar",
   "description": "कृष्णा फूड दरबार - Digital Menu & Live Order Tracking",
   "start_url": "./index.html",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/1046/1046784.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
