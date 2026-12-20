@@ -381,6 +381,22 @@
 </head>
 <body>
 
+    <!-- Sirf QR/Browser me dikhne wali Install Screen -->
+    <div id="installGate" style="display:none; min-height:92vh; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px 16px;">
+        <div style="background:linear-gradient(145deg,#2b1d12,#1a120b); border:2px solid #d4af37; border-radius:20px; padding:32px 20px; max-width:360px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+            <div style="font-size:12px; color:#f0d37d; margin-bottom:10px;">श्री जसनाथ जी नमः • श्री गणेशाय नमः</div>
+            <div style="font-size:52px; margin-bottom:10px;">🍽️</div>
+            <h1 style="margin:0; font-size:28px; color:#ffd700;">कृष्णा फूड दरबार</h1>
+            <p style="margin:8px 0 14px 0; font-size:14px; color:#e6d8b5;">“स्वाद ऐसा जो दिल में बस जाए”</p>
+            <span style="display:inline-block; background:#1b5e20; color:#fff; font-size:11px; font-weight:bold; padding:4px 12px; border-radius:20px; margin-bottom:24px;">PURE VEG • BAYTU</span>
+            
+            <button id="gateInstallBtn" style="width:100%; background:#d4af37; color:#12100e; border:none; padding:15px; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(212,175,55,0.35);">
+                📲 App Install Karein (Free &amp; Safe)
+            </button>
+            <p style="margin:12px 0 0 0; font-size:11.5px; color:#bfb299;">✅ कोई APK रिस्क नहीं • 1 सेकंड में फोन में सेव</p>
+        </div>
+    </div>
+
     <div class="header">
         <div class="blessing">
             <span>श्री जसनाथ जी नमः</span>
@@ -393,8 +409,8 @@
         <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
 
-    <!-- PWA Install Button (Hamesha dikhega QR scan karte hi) -->
-    <button id="pwaInstallBtn" style="width:100%; background:#d4af37; color:#12100e; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:bold; margin-bottom:12px; cursor:pointer; box-shadow:0 4px 10px rgba(212,175,55,0.3);">
+    <!-- PWA Install Button (Installed app me chhupa rahega ya Rider me dikhega) -->
+    <button id="pwaInstallBtn" style="display:none; width:100%; background:#d4af37; color:#12100e; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:bold; margin-bottom:12px; cursor:pointer; box-shadow:0 4px 10px rgba(212,175,55,0.3);">
         📲 कृष्णा फूड दरबार App डाउनलोड करें (Free &amp; Safe)
     </button>
 
@@ -529,6 +545,7 @@
         if (isRider) {
             document.querySelector('link[rel="manifest"]').setAttribute('href', 'rider-manifest.json');
             document.getElementById('pwaInstallBtn').innerText = '📲 Rider App Install Karein (Free & Safe)';
+            document.getElementById('pwaInstallBtn').style.display = 'block';
             document.getElementById("customerApp").style.display = "none";
             document.getElementById("riderPanel").style.display = "block";
             startRiderDashboard();
@@ -1110,26 +1127,41 @@
             window.open(`https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`, "_blank");
         }
 
-        // PWA Install Logic (Button hamesha dikhega)
+        // Check: App installed (standalone) hai ya normal browser?
+        const isInstalledApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (!isRider && !isInstalledApp) {
+            // Browser/QR me sirf Dukan ka naam + Install button dikhao
+            document.getElementById('installGate').style.display = 'flex';
+            document.querySelector('.header').style.display = 'none';
+            document.getElementById('pwaInstallBtn').style.display = 'none';
+            document.getElementById('customerApp').style.display = 'none';
+        }
+
+        // PWA Install Logic
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
         let deferredPrompt;
+        const gateBtn = document.getElementById('gateInstallBtn');
         const installBtn = document.getElementById('pwaInstallBtn');
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            installBtn.style.display = 'block';
         });
-        installBtn.addEventListener('click', async () => {
+
+        async function triggerInstall() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 await deferredPrompt.userChoice;
                 deferredPrompt = null;
             } else {
-                alert("📲 App install karne ke liye:\n1. Chrome me upar right side 3 dots (⋮) par tap karein\n2. 'Install app' ya 'Add to Home screen' dabayein.\n\n(Bina kisi risk warning ke 1 second me phone me save ho jayega!)");
+                alert("📲 App install karne ke liye:\n1. Chrome me upar right side 3 dots (⋮) par tap karein\n2. 'Install app' ya 'Add to Home screen' dabayein.\n\nInstall hone ke baad Home Screen wale icon se menu khulega!");
             }
-        });
+        }
+        if (gateBtn) gateBtn.addEventListener('click', triggerInstall);
+        if (installBtn) installBtn.addEventListener('click', triggerInstall);
     </script>
 </body>
 </html>
