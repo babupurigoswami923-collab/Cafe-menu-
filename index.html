@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>कृष्णा फूड दरबार - Digital Menu</title>
+    <title>KFD Baytu - कृष्णा फूड दरबार | Online Menu & App</title>
+    <meta name="description" content="KFD (Krishna Food Darbar) Baytu - Pure Veg Fast Food, Pizza, Shakes, Online Order & Live Delivery App">
     <!-- PWA Setup -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#d4af37">
@@ -392,9 +393,9 @@
         <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
 
-    <!-- PWA Install Button -->
-    <button id="pwaInstallBtn" style="display:none; width:100%; background:#d4af37; color:#12100e; border:none; padding:11px; border-radius:10px; font-size:14px; font-weight:bold; margin-bottom:12px; cursor:pointer;">
-        📲 App Install Karein (Free &amp; Safe)
+    <!-- PWA Install Button (Hamesha dikhega QR scan karte hi) -->
+    <button id="pwaInstallBtn" style="width:100%; background:#d4af37; color:#12100e; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:bold; margin-bottom:12px; cursor:pointer; box-shadow:0 4px 10px rgba(212,175,55,0.3);">
+        📲 कृष्णा फूड दरबार App डाउनलोड करें (Free &amp; Safe)
     </button>
 
     <!-- RIDER / DELIVERY BOY PANEL (?rider=1) -->
@@ -1109,7 +1110,7 @@
             window.open(`https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`, "_blank");
         }
 
-        // PWA Install Logic
+        // PWA Install Logic (Button hamesha dikhega)
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
@@ -1121,11 +1122,13 @@
             installBtn.style.display = 'block';
         });
         installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            installBtn.style.display = 'none';
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            } else {
+                alert("📲 App install karne ke liye:\n1. Chrome me upar right side 3 dots (⋮) par tap karein\n2. 'Install app' ya 'Add to Home screen' dabayein.\n\n(Bina kisi risk warning ke 1 second me phone me save ho jayega!)");
+            }
         });
     </script>
 </body>
