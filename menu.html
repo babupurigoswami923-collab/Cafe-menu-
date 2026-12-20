@@ -576,9 +576,9 @@
                 return;
             }
             pickerMap = L.map("pickerMap").setView([pickedLat, pickedLng], 15);
-            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
                 maxZoom: 19,
-                attribution: "© OpenStreetMap"
+                attribution: "© CARTO"
             }).addTo(pickerMap);
 
             pickerMarker = L.marker([pickedLat, pickedLng], { draggable: true }).addTo(pickerMap);
@@ -642,7 +642,10 @@
             document.getElementById("trackCard").style.display = "block";
             if (!liveMap) {
                 liveMap = L.map("liveTrackMap").setView([BAYTU_LAT, BAYTU_LNG], 15);
-                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(liveMap);
+                L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+                    maxZoom: 19,
+                    attribution: "© CARTO"
+                }).addTo(liveMap);
             }
             setTimeout(() => liveMap.invalidateSize(), 150);
 
