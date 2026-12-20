@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishna Food Darbar App Download</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #12100e;
+            color: #f5f0e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .card {
+            background: linear-gradient(145deg, #2b1d12, #1a120b);
+            border: 2px solid #d4af37;
+            border-radius: 20px;
+            padding: 32px 20px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .blessing { font-size: 12px; color: #f0d37d; margin-bottom: 12px; }
+        h1 { margin: 0; font-size: 28px; color: #ffd700; }
+        p { margin: 8px 0 16px 0; font-size: 14px; color: #e6d8b5; }
+        .badge {
+            display: inline-block;
+            background: #1b5e20;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+        .dl-btn {
+            display: block;
+            width: 100%;
+            background: #d4af37;
+            color: #12100e;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(212,175,55,0.35);
+        }
+        .note { margin-top: 14px; font-size: 12px; color: #bfb299; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="blessing">श्री जसनाथ जी नमः • श्री गणेशाय नमः</div>
+        <h1>कृष्णा फूड दरबार</h1>
+        <p>“स्वाद ऐसा जो दिल में बस जाए”</p>
+        <span class="badge">PURE VEG • BAYTU</span>
+
+        <a id="apkLink" href="./Krishna-Food-Darbar.apk" download="Krishna-Food-Darbar.apk" class="dl-btn">
+            📥 App Download Karein (APK)
+        </a>
+
+        <div class="note">
+            ⏳ App download apne aap shuru ho raha hai...<br>
+            Download hone ke baad file par tap karke <b>Install</b> karein.
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                document.getElementById('apkLink').click();
+            }, 800);
+        };
+    </script>
+</body>
+</html>
