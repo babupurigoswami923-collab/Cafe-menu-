@@ -775,7 +775,7 @@
 
                 listDiv.innerHTML = entries.map(([id, o]) => {
                     const hasLoc = o.lat && o.lng;
-                    const navUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : "";
+                    const navUrl = hasLoc ? `geo:${o.lat},${o.lng}?q=${o.lat},${o.lng}` : "";
                     const safeName = (o.name || "").replace(/'/g, "");
                     const safeAddr = (o.address || "").replace(/'/g, "");
                     return `
@@ -806,7 +806,7 @@
         async function markReadyAndNavigate(id, navUrl) {
             await fbPatch(`orders/${id}`, { status: "ऑर्डर तैयार" });
             if (navUrl) {
-                window.open(navUrl, "_blank");
+                window.location.href = navUrl;
             }
         }
 
