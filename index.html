@@ -513,6 +513,7 @@
         let pickedLng = BAYTU_LNG;
         let pickerMap = null;
         let pickerMarker = null;
+        let gpsPickerWatch = null;
 
         let liveMap = null;
         let custPin = null;
@@ -610,21 +611,31 @@
                 alert("आपके फोन में GPS सपोर्ट नहीं है।");
                 return;
             }
-            document.getElementById("coordText").innerText = "लोकेशन खोजी जा रही है...";
-            navigator.geolocation.getCurrentPosition(
+            document.getElementById("coordText").innerText = "सही GPS लोकेशन खोजी जा रही है...";
+            if (gpsPickerWatch !== null) navigator.geolocation.clearWatch(gpsPickerWatch);
+
+            gpsPickerWatch = navigator.geolocation.watchPosition(
                 pos => {
                     pickedLat = pos.coords.latitude;
                     pickedLng = pos.coords.longitude;
+                    const acc = Math.round(pos.coords.accuracy);
                     if (pickerMap) {
-                        pickerMap.setView([pickedLat, pickedLng], 17);
+                        pickerMap.setView([pickedLat, pickedLng], 18);
                         pickerMarker.setLatLng([pickedLat, pickedLng]);
                     }
-                    document.getElementById("coordText").innerText = `✅ GPS लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+                    document.getElementById("coordText").innerText =
+                        `✅ लाइव लोकेशन सेट (±${acc}m): ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
+
+                    if (acc <= 25) {
+                        navigator.geolocation.clearWatch(gpsPickerWatch);
+                        gpsPickerWatch = null;
+                    }
                 },
                 () => {
-                    document.getElementById("coordText").innerText = "GPS अनुमति नहीं मिली — मैप पर टैप करके चुनें।";
+                    document.getElementById("coordText").innerText =
+                        "GPS नहीं मिल रहा — फोन की Location ON करें या मैप पर टैप करके पिन सेट करें।";
                 },
-                { enableHighAccuracy: true, timeout: 10000 }
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
             );
         }
 
@@ -817,7 +828,7 @@
                     });
                 },
                 () => alert("GPS एरर: लोकेशन परमिशन चेक करें।"),
-                { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
             );
         }
 
