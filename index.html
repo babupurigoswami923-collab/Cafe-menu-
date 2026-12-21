@@ -154,11 +154,12 @@
             cursor: pointer;
             margin-bottom: 8px;
         }
-        #pickerMap {
+        #pickerMap, #riderOverviewMap {
             width: 100%;
-            height: 210px;
+            height: 220px;
             border-radius: 8px;
             z-index: 1;
+            border: 1px solid #5c4623;
         }
         .coord-note {
             font-size: 11px;
@@ -229,7 +230,7 @@
         }
         .rider-btns button, .rider-btns a {
             flex: 1;
-            min-width: 110px;
+            min-width: 115px;
             padding: 9px 6px;
             border-radius: 8px;
             border: none;
@@ -398,7 +399,9 @@
     <div id="riderPanel">
         <div class="customer-form">
             <h2 style="margin:0 0 6px 0; color:#ffd700; font-size:18px;">🛵 डिलीवरी बॉय / कैफे पैनल</h2>
-            <p id="riderGpsStatus" style="margin:0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
+            <p id="riderGpsStatus" style="margin:0 0 10px 0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
+            <div id="riderOverviewMap"></div>
+            <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ मैप पर दिखेगी</div>
         </div>
         <div id="riderOrdersList"></div>
     </div>
@@ -517,6 +520,9 @@
         let trackInterval = null;
         let timerInterval = null;
         let gpsWatchId = null;
+
+        let riderMap = null;
+        let riderMarkerGroup = null;
 
         const urlParams = new URLSearchParams(window.location.search);
         const isRider = urlParams.get("rider") === "1";
@@ -707,10 +713,33 @@
             document.getElementById("trackCard").style.display = "none";
         }
 
+        function initRiderMap() {
+            if (riderMap) {
+                riderMap.invalidateSize();
+                return;
+            }
+            riderMap = L.map("riderOverviewMap").setView([BAYTU_LAT, BAYTU_LNG], 14);
+            L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+                maxZoom: 20,
+                attribution: "© Google"
+            }).addTo(riderMap);
+            riderMarkerGroup = L.layerGroup().addTo(riderMap);
+        }
+
+        function focusOrderOnMap(lat, lng, name, address) {
+            if (!riderMap) initRiderMap();
+            riderMap.setView([lat, lng], 16);
+            document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
+            document.getElementById("riderOverviewMap").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
         function startRiderDashboard() {
+            initRiderMap();
             const listDiv = document.getElementById("riderOrdersList");
             const loadOrders = async () => {
                 const data = await fbGet("orders");
+                if (riderMarkerGroup) riderMarkerGroup.clearLayers();
+
                 if (!data) {
                     listDiv.innerHTML = `<p style="text-align:center;color:#d6cbb8;">अभी कोई लाइव ऑर्डर नहीं है।</p>`;
                     document.getElementById("riderGpsStatus").innerText = "कोई ऑर्डर नहीं।";
@@ -718,7 +747,27 @@
                 }
                 const entries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
                 document.getElementById("riderGpsStatus").innerText = `कुल ऑर्डर: ${entries.length}`;
-                listDiv.innerHTML = entries.map(([id, o]) => `
+
+                let latestLatLng = null;
+                entries.forEach(([id, o]) => {
+                    if (o.lat && o.lng && o.status !== "डिलीवर हो गया") {
+                        L.marker([o.lat, o.lng])
+                            .addTo(riderMarkerGroup)
+                            .bindPopup(`<b>${o.name}</b><br>₹${o.total} (${o.status})<br>${o.address || ""}`);
+                        if (!latestLatLng) latestLatLng = [o.lat, o.lng, o.name, o.address || ""];
+                    }
+                });
+
+                if (latestLatLng) {
+                    document.getElementById("riderMapNote").innerText = `📍 लेटेस्ट ऑर्डर: ${latestLatLng[2]} ${latestLatLng[3] ? "- " + latestLatLng[3] : ""}`;
+                }
+
+                listDiv.innerHTML = entries.map(([id, o]) => {
+                    const hasLoc = o.lat && o.lng;
+                    const navUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : "";
+                    const safeName = (o.name || "").replace(/'/g, "");
+                    const safeAddr = (o.address || "").replace(/'/g, "");
+                    return `
                     <div class="rider-order">
                         <h4>${o.name} — ₹${o.total} <span style="float:right;color:#81c784;font-size:12px;">${o.status}</span></h4>
                         <p><b>प्रकार:</b> ${o.orderType}</p>
@@ -726,13 +775,14 @@
                         ${o.address ? `<p><b>पता:</b> ${o.address}</p>` : ""}
                         <p><b>आइटम:</b> ${o.itemsText}</p>
                         <div class="rider-btns">
-                            ${o.lat ? `<a class="btn-map" target="_blank" href="https://www.google.com/maps?q=${o.lat},${o.lng}">🗺️ मैप खोलें</a>` : ""}
-                            <button class="btn-ready" onclick="updateOrderStatus('${id}', 'ऑर्डर तैयार')">✅ तैयार</button>
+                            ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 लोकेशन देखें</button>` : ""}
+                            <button class="btn-ready" onclick="markReadyAndNavigate('${id}', '${navUrl}')">✅ तैयार (Direction)</button>
                             <button class="btn-live" onclick="startLiveDelivery('${id}')">🛵 लाइव चलें</button>
                             <button class="btn-done" onclick="finishDelivery('${id}')">🏁 डिलीवर</button>
                         </div>
                     </div>
-                `).join("");
+                `;
+                }).join("");
             };
             loadOrders();
             setInterval(loadOrders, 5000);
@@ -740,6 +790,13 @@
 
         async function updateOrderStatus(id, status) {
             await fbPatch(`orders/${id}`, { status });
+        }
+
+        async function markReadyAndNavigate(id, navUrl) {
+            await fbPatch(`orders/${id}`, { status: "ऑर्डर तैयार" });
+            if (navUrl) {
+                window.open(navUrl, "_blank");
+            }
         }
 
         function startLiveDelivery(id) {
