@@ -888,13 +888,10 @@
             document.getElementById("riderDistNote").innerText = `📏 कैफे से दूरी: लगभग ${distKm} km`;
             const gmapsBtn = document.getElementById("riderOpenGmapsBtn");
             gmapsBtn.removeAttribute("target");
-            gmapsBtn.href = `google.navigation:q=${lat},${lng}`;
+            gmapsBtn.href = `geo:${lat},${lng}?q=${lat},${lng}`;
             gmapsBtn.onclick = function(e) {
                 e.preventDefault();
-                window.location.href = `google.navigation:q=${lat},${lng}`;
-                setTimeout(() => {
-                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank");
-                }, 800);
+                window.location.href = `intent://maps.google.com/maps?daddr=${lat},${lng}&directionsmode=driving#Intent;scheme=https;package=com.google.android.apps.maps;end`;
             };
             gmapsBtn.style.display = "block";
             document.getElementById("riderOverviewMap").scrollIntoView({ behavior: "smooth", block: "center" });
