@@ -182,6 +182,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 8px;
+            gap: 8px;
         }
         .track-header h3 { margin: 0; color: #ffd700; font-size: 16px; }
         .track-status {
@@ -191,6 +192,7 @@
             font-weight: bold;
             padding: 3px 8px;
             border-radius: 12px;
+            text-align: right;
         }
         .timer-box {
             background: #12100e;
@@ -243,6 +245,7 @@
         .btn-ready { background: #f57c00; color: #fff; }
         .btn-live { background: #1976d2; color: #fff; }
         .btn-done { background: #2e7d32; color: #fff; }
+        .btn-reject { background: #b71c1c; color: #fff; }
         .btn-map { background: #5c4623; color: #ffd700; }
 
         .search-box { margin-bottom: 10px; }
@@ -417,10 +420,10 @@
         <div class="track-card" id="trackCard">
             <div class="track-header">
                 <h3>📍 लाइव ऑर्डर ट्रैकिंग</h3>
-                <span class="track-status" id="trackStatusBadge">ऑर्डर मिला</span>
+                <span class="track-status" id="trackStatusBadge">ऑर्डर रिक्वेस्ट भेजी गई</span>
             </div>
             <div class="timer-box" id="timerBox">
-                अनुमानित समय: <b id="countdownText">10:00</b> मिनट
+                ⏳ कैफे से ऑर्डर स्वीकार होने का इंतज़ार है...
             </div>
             <div id="liveTrackMap"></div>
             <button type="button" onclick="stopTracking()" style="width:100%; margin-top:8px; padding:8px; border-radius:8px; border:1px solid #5c4623; background:#12100e; color:#f0d37d; font-size:12px; cursor:pointer;">ट्रैकिंग बंद करें</button>
@@ -676,13 +679,19 @@
                 const order = await fbGet(`orders/${orderId}`);
                 if (!order) return;
 
-                document.getElementById("trackStatusBadge").innerText = order.status || "ऑर्डर मिला";
+                document.getElementById("trackStatusBadge").innerText = order.status || "ऑर्डर रिक्वेस्ट भेजी गई";
 
-                if (order.readyAt) {
+                if (order.status && order.status.includes("अस्वीकृत")) {
+                    document.getElementById("timerBox").innerHTML = "❌ क्षमा करें, अभी कैफे बंद या व्यस्त होने के कारण आपका ऑर्डर स्वीकार नहीं हो सका।";
+                } else if (order.status === "डिलीवर हो गया") {
+                    document.getElementById("timerBox").innerHTML = "✅ आपका ऑर्डर डिलीवर हो गया है! धन्यवाद 🙏";
+                } else if (order.readyAt) {
                     const diff = Math.max(0, Math.floor((order.readyAt - Date.now()) / 1000));
                     const m = String(Math.floor(diff / 60)).padStart(2, "0");
                     const s = String(diff % 60).padStart(2, "0");
-                    document.getElementById("countdownText").innerText = diff > 0 ? `${m}:${s}` : "तैयार!";
+                    document.getElementById("timerBox").innerHTML = `अनुमानित समय: <b id="countdownText">${diff > 0 ? `${m}:${s}` : "तैयार!"}</b> मिनट`;
+                } else {
+                    document.getElementById("timerBox").innerHTML = "⏳ कैफे से ऑर्डर स्वीकार होने का इंतज़ार है...";
                 }
 
                 if (order.lat && order.lng) {
@@ -708,10 +717,6 @@
                     }
                 } else if (order.lat && order.lng) {
                     liveMap.setView([order.lat, order.lng], 15);
-                }
-
-                if (order.status === "डिलीवर हो गया") {
-                    document.getElementById("timerBox").innerHTML = "✅ आपका ऑर्डर डिलीवर हो गया है! धन्यवाद 🙏";
                 }
             };
             poll();
@@ -761,7 +766,7 @@
 
                 let latestLatLng = null;
                 entries.forEach(([id, o]) => {
-                    if (o.lat && o.lng && o.status !== "डिलीवर हो गया") {
+                    if (o.lat && o.lng && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत")) {
                         L.marker([o.lat, o.lng])
                             .addTo(riderMarkerGroup)
                             .bindPopup(`<b>${o.name}</b><br>₹${o.total} (${o.status})<br>${o.address || ""}`);
@@ -775,9 +780,10 @@
 
                 listDiv.innerHTML = entries.map(([id, o]) => {
                     const hasLoc = o.lat && o.lng;
-                    const navUrl = hasLoc ? `geo:${o.lat},${o.lng}?q=${o.lat},${o.lng}` : "";
+                    const navUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : "";
                     const safeName = (o.name || "").replace(/'/g, "");
                     const safeAddr = (o.address || "").replace(/'/g, "");
+                    const isPending = (o.status || "").includes("रिक्वेस्ट");
                     return `
                     <div class="rider-order">
                         <h4>${o.name} — ₹${o.total} <span style="float:right;color:#81c784;font-size:12px;">${o.status}</span></h4>
@@ -786,6 +792,10 @@
                         ${o.address ? `<p><b>पता:</b> ${o.address}</p>` : ""}
                         <p><b>आइटम:</b> ${o.itemsText}</p>
                         <div class="rider-btns">
+                            ${isPending ? `
+                                <button class="btn-done" onclick="acceptOrder('${id}')">✅ स्वीकार करें</button>
+                                <button class="btn-reject" onclick="rejectOrder('${id}')">❌ व्यस्त / बंद</button>
+                            ` : ""}
                             ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 लोकेशन देखें</button>` : ""}
                             <button class="btn-ready" onclick="markReadyAndNavigate('${id}', '${navUrl}')">✅ तैयार (Direction)</button>
                             <button class="btn-live" onclick="startLiveDelivery('${id}')">🛵 लाइव चलें</button>
@@ -803,10 +813,24 @@
             await fbPatch(`orders/${id}`, { status });
         }
 
+        async function acceptOrder(id) {
+            await fbPatch(`orders/${id}`, {
+                status: "ऑर्डर स्वीकार हुआ (बन रहा है)",
+                readyAt: Date.now() + 10 * 60 * 1000
+            });
+        }
+
+        async function rejectOrder(id) {
+            await fbPatch(`orders/${id}`, {
+                status: "ऑर्डर अस्वीकृत (कैफे बंद/व्यस्त)",
+                readyAt: null
+            });
+        }
+
         async function markReadyAndNavigate(id, navUrl) {
             await fbPatch(`orders/${id}`, { status: "ऑर्डर तैयार" });
             if (navUrl) {
-                window.location.href = navUrl;
+                window.open(navUrl, "_blank");
             }
         }
 
@@ -1135,9 +1159,9 @@
                 note: note || "",
                 itemsText: itemList.join(", "),
                 total,
-                status: "ऑर्डर मिला (बन रहा है)",
+                status: "ऑर्डर रिक्वेस्ट भेजी गई (स्वीकृति का इंतज़ार...)",
                 createdAt: Date.now(),
-                readyAt: Date.now() + 10 * 60 * 1000,
+                readyAt: null,
                 lat: selectedOrderType === "होम डिलीवरी" ? pickedLat : null,
                 lng: selectedOrderType === "होम डिलीवरी" ? pickedLng : null
             };
@@ -1152,7 +1176,7 @@
                 console.log("Firebase save error:", e);
             }
 
-            let orderText = `*नया ऑर्डर - कृष्णा फूड दरबार* 🍽️\n`;
+            let orderText = `*नया ऑर्डर रिक्वेस्ट - कृष्णा फूड दरबार* 🍽️\n`;
             orderText += `*प्रकार:* ${selectedOrderType}\n`;
             orderText += `*नाम:* ${name}\n`;
             if (selectedOrderType === "होम डिलीवरी") {
