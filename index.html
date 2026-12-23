@@ -11,9 +11,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; }
-        html, body {
-            overscroll-behavior-y: none;
-        }
+        html, body { overscroll-behavior-y: none; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: #12100e;
@@ -37,284 +35,226 @@
             justify-content: space-between;
             gap: 4px;
         }
-        .header h1 {
-            margin: 0;
-            font-size: 26px;
-            color: #ffd700;
-            letter-spacing: 0.5px;
-        }
-        .header .tagline {
-            margin: 5px 0 8px 0;
-            font-size: 13px;
-            color: #e6d8b5;
-        }
+        .header h1 { margin: 0; font-size: 26px; color: #ffd700; letter-spacing: 0.5px; }
+        .header .tagline { margin: 5px 0 8px 0; font-size: 13px; color: #e6d8b5; }
         .badge {
-            display: inline-block;
-            background: #1b5e20;
-            color: #fff;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 3px 10px;
-            border-radius: 20px;
-            margin: 2px;
+            display: inline-block; background: #1b5e20; color: #fff;
+            font-size: 11px; font-weight: bold; padding: 3px 10px;
+            border-radius: 20px; margin: 2px;
+        }
+        .closed-banner {
+            display: none; background: #b71c1c; color: #fff;
+            border: 1.5px solid #ff8a80; padding: 12px; border-radius: 12px;
+            margin-bottom: 12px; text-align: center; font-weight: bold; font-size: 14px;
         }
         .welcome-banner {
-            display: none;
-            background: #1f2e1f;
-            border: 1px solid #4caf50;
-            color: #c8e6c9;
-            padding: 10px 12px;
-            border-radius: 10px;
-            margin-bottom: 12px;
-            font-size: 13px;
-            justify-content: space-between;
-            align-items: center;
+            display: none; background: #1f2e1f; border: 1px solid #4caf50;
+            color: #c8e6c9; padding: 10px 12px; border-radius: 10px;
+            margin-bottom: 12px; font-size: 13px; justify-content: space-between; align-items: center;
         }
         .welcome-banner button {
-            background: transparent;
-            color: #ffd700;
-            border: 1px solid #ffd700;
-            border-radius: 6px;
-            padding: 4px 8px;
-            font-size: 11px;
-            cursor: pointer;
+            background: transparent; color: #ffd700; border: 1px solid #ffd700;
+            border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer;
         }
         .customer-form {
-            background: #1d1814;
-            border: 1px solid #5c4623;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 14px;
+            background: #1d1814; border: 1px solid #5c4623;
+            padding: 14px; border-radius: 12px; margin-bottom: 14px;
         }
         .order-type-group {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 12px;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 6px; margin-bottom: 12px;
         }
-        .type-btn {
-            background: #12100e;
-            color: #e6d8b5;
-            border: 1px solid #5c4623;
-            padding: 8px 4px;
-            border-radius: 8px;
-            font-size: 11.5px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-            line-height: 1.25;
+        .pay-group {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 8px; margin-bottom: 12px;
         }
-        .type-btn.active {
-            background: #d4af37;
-            color: #12100e;
-            border-color: #ffd700;
+        .type-btn, .pay-btn {
+            background: #12100e; color: #e6d8b5; border: 1px solid #5c4623;
+            padding: 8px 4px; border-radius: 8px; font-size: 11.5px; font-weight: bold;
+            cursor: pointer; text-align: center; line-height: 1.25;
+        }
+        .type-btn.active, .pay-btn.active {
+            background: #d4af37; color: #12100e; border-color: #ffd700;
         }
         .customer-form label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 4px;
-            color: #ffd700;
+            display: block; font-size: 13px; font-weight: bold;
+            margin-bottom: 4px; color: #ffd700;
         }
-        .form-row {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr;
-            gap: 8px;
-        }
+        .form-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
         .customer-form input {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 10px;
-            background: #12100e;
-            color: #fff;
-            border: 1px solid #5c4623;
-            border-radius: 8px;
-            font-size: 14px;
+            width: 100%; padding: 10px; margin-bottom: 10px;
+            background: #12100e; color: #fff; border: 1px solid #5c4623;
+            border-radius: 8px; font-size: 14px;
         }
         .customer-form input:last-child { margin-bottom: 0; }
-
-        /* Map Picker Box */
+        .delivery-note {
+            background: #2b2113; border: 1px dashed #d4af37; color: #f0d37d;
+            font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+            line-height: 1.4;
+        }
         .map-picker-box {
-            margin-top: 6px;
-            margin-bottom: 10px;
-            background: #12100e;
-            border: 1px solid #5c4623;
-            border-radius: 10px;
-            padding: 8px;
+            margin-top: 6px; margin-bottom: 10px; background: #12100e;
+            border: 1px solid #5c4623; border-radius: 10px; padding: 8px;
         }
         .gps-btn {
-            width: 100%;
-            background: #1976d2;
-            color: #fff;
-            border: none;
-            padding: 9px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 8px;
+            width: 100%; background: #1976d2; color: #fff; border: none;
+            padding: 9px; border-radius: 8px; font-size: 13px; font-weight: bold;
+            cursor: pointer; margin-bottom: 8px;
+        }
+        .gmaps-open-btn {
+            display: block; width: 100%; background: #1b5e20; color: #fff;
+            border: 1px solid #4caf50; padding: 11px; border-radius: 8px;
+            font-size: 13.5px; font-weight: bold; cursor: pointer;
+            text-align: center; text-decoration: none; margin-top: 8px;
         }
         #pickerMap, #riderOverviewMap {
-            width: 100%;
-            height: 220px;
-            border-radius: 8px;
-            z-index: 1;
-            border: 1px solid #5c4623;
+            width: 100%; height: 220px; border-radius: 8px;
+            z-index: 1; border: 1px solid #5c4623;
         }
         .coord-note {
-            font-size: 11px;
-            color: #81c784;
-            margin-top: 6px;
-            text-align: center;
+            font-size: 11.5px; color: #81c784; margin-top: 6px; text-align: center;
         }
 
         /* Live Tracking Card */
         .track-card {
-            display: none;
-            background: #1d1814;
-            border: 1.5px solid #d4af37;
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 14px;
+            display: none; background: #1d1814; border: 1.5px solid #d4af37;
+            border-radius: 14px; padding: 14px; margin-bottom: 14px;
         }
         .track-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            gap: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; gap: 8px;
         }
         .track-header h3 { margin: 0; color: #ffd700; font-size: 16px; }
         .track-status {
-            background: #d4af37;
-            color: #12100e;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 3px 8px;
-            border-radius: 12px;
-            text-align: right;
+            background: #d4af37; color: #12100e; font-size: 11px;
+            font-weight: bold; padding: 3px 8px; border-radius: 12px; text-align: right;
         }
         .timer-box {
-            background: #12100e;
-            border: 1px solid #5c4623;
-            border-radius: 8px;
-            padding: 8px;
-            text-align: center;
-            font-size: 13px;
-            margin-bottom: 10px;
-            color: #e6d8b5;
+            background: #12100e; border: 1px solid #5c4623; border-radius: 8px;
+            padding: 8px; text-align: center; font-size: 13px; margin-bottom: 10px; color: #e6d8b5;
         }
         .timer-box b { color: #ffd700; font-size: 16px; }
         #liveTrackMap {
-            width: 100%;
-            height: 240px;
-            border-radius: 10px;
-            border: 1px solid #5c4623;
-            z-index: 1;
+            width: 100%; height: 240px; border-radius: 10px;
+            border: 1px solid #5c4623; z-index: 1;
+        }
+
+        /* Rider PIN Lock */
+        #riderPinScreen {
+            display: none; max-width: 340px; margin: 20px auto;
+            background: #1d1814; border: 1.5px solid #d4af37;
+            border-radius: 16px; padding: 22px 18px; text-align: center;
+        }
+        #riderPinScreen h2 { margin: 0 0 8px 0; color: #ffd700; font-size: 20px; }
+        #riderPinScreen p { margin: 0 0 14px 0; font-size: 13px; color: #d6cbb8; }
+        #riderPinInput {
+            width: 100%; padding: 12px; font-size: 20px; letter-spacing: 6px;
+            text-align: center; background: #12100e; color: #ffd700;
+            border: 1.5px solid #5c4623; border-radius: 10px; margin-bottom: 12px;
+        }
+        .pin-submit-btn {
+            width: 100%; background: #d4af37; color: #12100e; border: none;
+            padding: 12px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
         }
 
         /* Rider Dashboard */
         #riderPanel { display: none; }
+        .rider-top-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .status-toggle-btn {
+            flex: 1; border: none; padding: 10px; border-radius: 10px;
+            font-size: 13px; font-weight: bold; cursor: pointer; color: #fff;
+        }
+        .status-toggle-btn.open { background: #2e7d32; }
+        .status-toggle-btn.closed { background: #b71c1c; }
+        .settings-btn {
+            background: #2c241d; color: #ffd700; border: 1px solid #d4af37;
+            padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+        .daily-summary {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+        }
+        .summary-box {
+            background: #12100e; border: 1px solid #5c4623; border-radius: 10px;
+            padding: 8px; text-align: center;
+        }
+        .summary-box small { display: block; color: #d6cbb8; font-size: 11px; }
+        .summary-box b { color: #ffd700; font-size: 17px; }
+        .rider-tabs {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+        }
+        .tab-btn {
+            background: #1d1814; color: #e6d8b5; border: 1px solid #5c4623;
+            padding: 10px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+        .tab-btn.active { background: #d4af37; color: #12100e; border-color: #ffd700; }
         .rider-order {
-            background: #1d1814;
-            border: 1px solid #d4af37;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 12px;
+            background: #1d1814; border: 1px solid #d4af37;
+            border-radius: 12px; padding: 12px; margin-bottom: 12px;
         }
         .rider-order h4 { margin: 0 0 6px 0; color: #ffd700; font-size: 15px; }
         .rider-order p { margin: 3px 0; font-size: 13px; color: #e6d8b5; }
-        .rider-btns {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 10px;
+        .pay-pill {
+            display: inline-block; background: #2c241d; border: 1px solid #d4af37;
+            color: #ffd700; font-size: 11px; padding: 2px 7px; border-radius: 8px; margin-left: 6px;
         }
-        .rider-btns button, .rider-btns a {
-            flex: 1;
-            min-width: 115px;
-            padding: 9px 6px;
-            border-radius: 8px;
-            border: none;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-            text-decoration: none;
+        .accept-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+        }
+        .rider-btns {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+        }
+        .rider-btns button, .rider-btns a, .accept-row button {
+            flex: 1; min-width: 90px; padding: 9px 6px; border-radius: 8px;
+            border: none; font-size: 12px; font-weight: bold; cursor: pointer;
+            text-align: center; text-decoration: none;
         }
         .btn-ready { background: #f57c00; color: #fff; }
         .btn-live { background: #1976d2; color: #fff; }
         .btn-done { background: #2e7d32; color: #fff; }
         .btn-reject { background: #b71c1c; color: #fff; }
         .btn-map { background: #5c4623; color: #ffd700; }
+        .btn-call { background: #0277bd; color: #fff; }
+        .btn-wa { background: #25D366; color: #fff; }
 
         .search-box { margin-bottom: 10px; }
         .search-box input {
-            width: 100%;
-            padding: 11px 14px;
-            background: #1d1814;
-            color: #fff;
-            border: 1.5px solid #5c4623;
-            border-radius: 10px;
-            font-size: 14px;
-            outline: none;
+            width: 100%; padding: 11px 14px; background: #1d1814; color: #fff;
+            border: 1.5px solid #5c4623; border-radius: 10px; font-size: 14px; outline: none;
         }
         .search-box input:focus { border-color: #d4af37; }
         .tip-text { text-align: center; font-size: 11.5px; color: #d6cbb8; margin: 0 0 10px 0; }
         .category-nav {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 6px;
-            scrollbar-width: none;
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+            margin-bottom: 6px; scrollbar-width: none;
         }
         .category-nav::-webkit-scrollbar { display: none; }
         .category-nav a {
-            background: #241b15;
-            color: #f0d37d;
-            border: 1px solid #5c4623;
-            padding: 6px 12px;
-            border-radius: 20px;
-            text-decoration: none;
-            font-size: 13px;
-            white-space: nowrap;
+            background: #241b15; color: #f0d37d; border: 1px solid #5c4623;
+            padding: 6px 12px; border-radius: 20px; text-decoration: none;
+            font-size: 13px; white-space: nowrap;
         }
         .category-title {
-            font-size: 17px;
-            font-weight: bold;
-            color: #ffd700;
-            margin: 18px 0 10px 2px;
-            padding-left: 10px;
-            border-left: 4px solid #d4af37;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            font-size: 17px; font-weight: bold; color: #ffd700;
+            margin: 18px 0 10px 2px; padding-left: 10px; border-left: 4px solid #d4af37;
+            display: flex; justify-content: space-between; align-items: center;
         }
         .unavail-badge {
-            background: #b71c1c;
-            color: #fff;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-weight: normal;
+            background: #b71c1c; color: #fff; font-size: 11px;
+            padding: 2px 8px; border-radius: 6px; font-weight: normal;
         }
         .menu-item {
-            background: #1d1814;
-            border: 1px solid #382e24;
-            padding: 10px 12px;
-            margin-bottom: 9px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+            background: #1d1814; border: 1px solid #382e24; padding: 10px 12px;
+            margin-bottom: 9px; border-radius: 12px; display: flex;
+            justify-content: space-between; align-items: center; gap: 10px;
         }
         .menu-item.unavailable { opacity: 0.5; border-color: #3a2323; }
         .item-click { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
         .item-thumb {
-            width: 50px; height: 50px; border-radius: 8px;
-            object-fit: cover; border: 1px solid #5c4623; flex-shrink: 0;
+            width: 50px; height: 50px; border-radius: 8px; object-fit: cover;
+            border: 1px solid #5c4623; flex-shrink: 0;
         }
         .item-info h3 {
             margin: 0 0 3px 0; font-size: 15px; color: #fff8e7;
@@ -329,46 +269,40 @@
         .tap-hint { color: #d4af37 !important; font-size: 11px; }
         .qty-box { display: flex; align-items: center; gap: 8px; }
         .qty-box button {
-            background: #d4af37; color: #12100e; border: none;
-            width: 30px; height: 30px; border-radius: 8px;
-            font-size: 18px; font-weight: bold; cursor: pointer;
+            background: #d4af37; color: #12100e; border: none; width: 30px; height: 30px;
+            border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
         }
         .qty-box b { min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
         .bottom-bar {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background: #1a1511; border-top: 1.5px solid #d4af37;
-            padding: 10px 12px; display: flex; justify-content: space-between;
-            align-items: center; gap: 8px; z-index: 100;
+            position: fixed; bottom: 0; left: 0; right: 0; background: #1a1511;
+            border-top: 1.5px solid #d4af37; padding: 10px 12px; display: flex;
+            justify-content: space-between; align-items: center; gap: 8px; z-index: 100;
         }
         .total-info { font-size: 11.5px; color: #d6cbb8; }
         .total-info b { display: block; font-size: 18px; color: #ffd700; }
         .bottom-actions { display: flex; align-items: center; gap: 8px; }
         .reset-btn {
             background: #2c241d; color: #f0d37d; border: 1px solid #5c4623;
-            padding: 11px 12px; font-size: 13px; font-weight: bold;
-            border-radius: 10px; cursor: pointer;
+            padding: 11px 12px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer;
         }
         .order-btn {
-            background: #25D366; color: #fff; border: none;
-            padding: 11px 15px; font-size: 14px; font-weight: bold;
-            border-radius: 10px; cursor: pointer; white-space: nowrap;
+            background: #25D366; color: #fff; border: none; padding: 11px 15px;
+            font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; white-space: nowrap;
         }
         .modal-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.85); z-index: 200;
-            justify-content: center; align-items: center; padding: 18px;
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            z-index: 200; justify-content: center; align-items: center; padding: 18px;
         }
         .modal-overlay.active { display: flex; }
         .modal-card {
-            background: #1d1814; border: 1.5px solid #d4af37;
-            border-radius: 16px; max-width: 360px; width: 100%;
-            overflow: hidden; position: relative; text-align: center;
+            background: #1d1814; border: 1.5px solid #d4af37; border-radius: 16px;
+            max-width: 360px; width: 100%; overflow: hidden; position: relative; text-align: center;
         }
         .modal-close {
-            position: absolute; top: 10px; right: 10px;
-            background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #d4af37;
-            width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+            position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.75);
+            color: #fff; border: 1px solid #d4af37; width: 32px; height: 32px;
+            border-radius: 50%; font-size: 18px; cursor: pointer;
         }
         .modal-card img { width: 100%; height: 230px; object-fit: cover; display: block; }
         .modal-body { padding: 16px; }
@@ -376,9 +310,8 @@
         .modal-body .m-price { color: #81c784; font-size: 18px; font-weight: bold; margin-bottom: 14px; }
         .modal-qty { display: flex; justify-content: center; align-items: center; gap: 16px; }
         .modal-qty button {
-            background: #d4af37; color: #12100e; border: none;
-            width: 36px; height: 36px; border-radius: 10px;
-            font-size: 20px; font-weight: bold; cursor: pointer;
+            background: #d4af37; color: #12100e; border: none; width: 36px; height: 36px;
+            border-radius: 10px; font-size: 20px; font-weight: bold; cursor: pointer;
         }
         .modal-qty b { font-size: 18px; min-width: 24px; color: #fff; }
         .scooty-icon { font-size: 28px; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
@@ -398,25 +331,64 @@
         <span class="badge" style="background:#5c4623;">📞 9610752901</span>
     </div>
 
+    <!-- RIDER 4-DIGIT PIN LOCK SCREEN -->
+    <div id="riderPinScreen">
+        <h2>🔒 KFD Rider लॉगिन</h2>
+        <p>पैनल खोलने के लिए 4-अंकों का PIN डालें</p>
+        <input type="password" id="riderPinInput" maxlength="4" inputmode="numeric" placeholder="••••">
+        <button class="pin-submit-btn" onclick="checkRiderPin()">अनलॉक करें</button>
+    </div>
+
     <!-- RIDER / DELIVERY BOY PANEL (?rider=1) -->
     <div id="riderPanel">
         <div class="customer-form">
-            <h2 style="margin:0 0 6px 0; color:#ffd700; font-size:18px;">🛵 डिलीवरी बॉय / कैफे पैनल</h2>
-            <p id="riderGpsStatus" style="margin:0 0 10px 0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
+            <div class="rider-top-row">
+                <button id="shopToggleBtn" class="status-toggle-btn open" onclick="toggleShopStatus()">🟢 दुकान खुली है</button>
+                <button class="settings-btn" onclick="openPinSettings()">⚙️ PIN बदलें</button>
+            </div>
+
+            <div class="daily-summary">
+                <div class="summary-box">
+                    <small>आज के ऑर्डर</small>
+                    <b id="todayOrdersCount">0</b>
+                </div>
+                <div class="summary-box">
+                    <small>आज की कुल बिक्री</small>
+                    <b id="todaySalesTotal">₹0</b>
+                </div>
+            </div>
+
+            <p id="riderGpsStatus" style="margin:0 0 8px 0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
             <div id="riderOverviewMap"></div>
             <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ मैप पर दिखेगी</div>
+            <div id="riderDistNote" class="coord-note" style="color:#ffd700; font-weight:bold;"></div>
+            <a id="riderOpenGmapsBtn" href="#" target="_blank" class="gmaps-open-btn" style="display:none;">🗺️ Google Maps में खोलें (Direction & km)</a>
         </div>
+
+        <div class="rider-tabs">
+            <button id="tabActiveBtn" class="tab-btn active" onclick="switchRiderTab('active')">🔥 नए / चालू ऑर्डर</button>
+            <button id="tabHistoryBtn" class="tab-btn" onclick="switchRiderTab('history')">✅ पूरे हुए (History)</button>
+        </div>
+
+        <div id="historyActions" style="display:none; margin-bottom:10px; text-align:right;">
+            <button onclick="clearOldOrders()" style="background:#b71c1c; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ पुराने ऑर्डर साफ़ करें</button>
+        </div>
+
         <div id="riderOrdersList"></div>
     </div>
 
     <!-- CUSTOMER VIEW -->
     <div id="customerApp">
+        <div class="closed-banner" id="closedBanner">
+            🔴 क्षमा करें! अभी कृष्णा फूड दरबार बंद है। कृपया कुछ समय बाद ऑर्डर करें।
+        </div>
+
         <div class="welcome-banner" id="welcomeBanner">
             <span id="welcomeText"></span>
             <button type="button" onclick="clearProfile()">बदलें</button>
         </div>
 
-        <!-- LIVE TRACKING CARD (shows after ordering) -->
+        <!-- LIVE TRACKING CARD -->
         <div class="track-card" id="trackCard">
             <div class="track-header">
                 <h3>📍 लाइव ऑर्डर ट्रैकिंग</h3>
@@ -453,8 +425,17 @@
             </div>
 
             <div id="addressWrap" style="display:none;">
+                <div class="delivery-note">
+                    ℹ️ <b>ध्यान दें:</b> 2 km से ज़्यादा दूरी होने पर डिलीवरी चार्ज लग सकते हैं (कैफे से आपको कॉल/मैसेज पर बता दिया जाएगा)।
+                </div>
                 <label for="custAddress">डिलीवरी का पूरा पता *</label>
                 <input type="text" id="custAddress" placeholder="मकान नं., गली, मोहल्ला, लैंडमार्क...">
+
+                <label>पेमेंट का तरीका चुनें:</label>
+                <div class="pay-group">
+                    <button type="button" class="pay-btn active" onclick="setPaymentMode('Cash on Delivery', this)">💵 Cash on Delivery</button>
+                    <button type="button" class="pay-btn" onclick="setPaymentMode('Online UPI', this)">📱 Online UPI</button>
+                </div>
 
                 <div class="map-picker-box">
                     <button type="button" class="gps-btn" onclick="useMyGPS()">📍 मेरी लाइव लोकेशन उठाएं (GPS)</button>
@@ -505,6 +486,18 @@
         </div>
     </div>
 
+    <!-- PIN Settings Modal -->
+    <div class="modal-overlay" id="pinSettingsModal" onclick="closePinSettings()">
+        <div class="modal-card" onclick="event.stopPropagation()" style="padding:20px;">
+            <button class="modal-close" onclick="closePinSettings()">&times;</button>
+            <h2 style="margin:0 0 8px 0; color:#ffd700; font-size:19px;">⚙️ Rider PIN बदलें</h2>
+            <p style="font-size:12.5px; color:#d6cbb8; margin:0 0 12px 0;">नया 4-अंकों का PIN डालें और सेव करें:</p>
+            <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नया 4-अंक PIN"
+                style="width:100%; padding:11px; font-size:18px; letter-spacing:5px; text-align:center; background:#12100e; color:#ffd700; border:1px solid #5c4623; border-radius:8px; margin-bottom:12px;">
+            <button class="pin-submit-btn" onclick="saveNewRiderPin()">PIN सेव करें</button>
+        </div>
+    </div>
+
     <script>
         const CAFE_WHATSAPP = "919610752901";
         const FIREBASE_DB_URL = "https://krishna-food-darbar-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -512,6 +505,7 @@
         const BAYTU_LNG = 71.7712;
 
         let selectedOrderType = "यहीं बैठकर खाना";
+        let selectedPaymentMode = "Cash on Delivery";
         let pickedLat = BAYTU_LAT;
         let pickedLng = BAYTU_LNG;
         let pickerMap = null;
@@ -522,21 +516,176 @@
         let custPin = null;
         let scootyPin = null;
         let trackInterval = null;
-        let timerInterval = null;
         let gpsWatchId = null;
+        let lastCustStatus = "";
+        let isShopOpen = true;
 
         let riderMap = null;
         let riderMarkerGroup = null;
+        let riderTab = "active";
+        let knownOrderIds = new Set();
+        let firstOrdersLoad = true;
+        let currentRiderPin = "1234";
 
         const urlParams = new URLSearchParams(window.location.search);
         const isRider = urlParams.get("rider") === "1";
 
+        // Distance formula (Haversine) in km
+        function calcDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return (R * c).toFixed(2);
+        }
+
+        // Beep + Voice alert helper
+        function playBeepAndSpeak(text) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.28);
+            } catch (e) {}
+
+            try {
+                if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+            } catch (e) {}
+
+            try {
+                if ("speechSynthesis" in window) {
+                    const msg = new SpeechSynthesisUtterance(text);
+                    msg.lang = "en-IN";
+                    msg.rate = 0.95;
+                    window.speechSynthesis.speak(msg);
+                }
+            } catch (e) {}
+        }
+
+        async function fbPut(path, data) {
+            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+        }
+        async function fbPatch(path, data) {
+            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+        }
+        async function fbGet(path) {
+            const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+            return r.json();
+        }
+        async function fbDelete(path) {
+            return fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: "DELETE" });
+        }
+
         if (isRider) {
             document.getElementById("customerApp").style.display = "none";
-            document.getElementById("riderPanel").style.display = "block";
-            startRiderDashboard();
+            initRiderPinGate();
         } else {
             initCustomerApp();
+        }
+
+        async function initRiderPinGate() {
+            try {
+                const pinFromDb = await fbGet("settings/riderPin");
+                if (pinFromDb) currentRiderPin = String(pinFromDb);
+            } catch (e) {}
+            if (sessionStorage.getItem("kfd_rider_unlocked") === "1") {
+                unlockRiderPanel();
+            } else {
+                document.getElementById("riderPinScreen").style.display = "block";
+            }
+        }
+
+        function checkRiderPin() {
+            const entered = document.getElementById("riderPinInput").value.trim();
+            if (entered === currentRiderPin) {
+                sessionStorage.setItem("kfd_rider_unlocked", "1");
+                document.getElementById("riderPinScreen").style.display = "none";
+                unlockRiderPanel();
+            } else {
+                alert("❌ गलत PIN! कृपया सही 4-अंकों का PIN डालें।");
+                document.getElementById("riderPinInput").value = "";
+            }
+        }
+
+        function unlockRiderPanel() {
+            document.getElementById("riderPanel").style.display = "block";
+            startRiderDashboard();
+        }
+
+        function openPinSettings() {
+            document.getElementById("newPinInput").value = "";
+            document.getElementById("pinSettingsModal").classList.add("active");
+        }
+        function closePinSettings() {
+            document.getElementById("pinSettingsModal").classList.remove("active");
+        }
+        async function saveNewRiderPin() {
+            const np = document.getElementById("newPinInput").value.trim();
+            if (!/^\d{4}$/.test(np)) {
+                alert("कृपया ठीक 4 अंकों (0-9) का PIN डालें!");
+                return;
+            }
+            try {
+                await fbPut("settings/riderPin", np);
+                currentRiderPin = np;
+                closePinSettings();
+                alert("✅ नया Rider PIN सेव हो गया: " + np);
+            } catch (e) {
+                alert("PIN सेव करने में एरर आया।");
+            }
+        }
+
+        async function loadShopStatus() {
+            try {
+                const val = await fbGet("settings/shopOpen");
+                isShopOpen = (val !== false);
+            } catch (e) {
+                isShopOpen = true;
+            }
+            updateShopUI();
+        }
+
+        function updateShopUI() {
+            const toggleBtn = document.getElementById("shopToggleBtn");
+            if (toggleBtn) {
+                toggleBtn.className = "status-toggle-btn " + (isShopOpen ? "open" : "closed");
+                toggleBtn.innerText = isShopOpen ? "🟢 दुकान खुली है" : "🔴 दुकान बंद है";
+            }
+            const banner = document.getElementById("closedBanner");
+            if (banner) {
+                banner.style.display = isShopOpen ? "none" : "block";
+            }
+        }
+
+        async function toggleShopStatus() {
+            isShopOpen = !isShopOpen;
+            await fbPut("settings/shopOpen", isShopOpen);
+            updateShopUI();
+        }
+
+        function switchRiderTab(tab) {
+            riderTab = tab;
+            document.getElementById("tabActiveBtn").classList.toggle("active", tab === "active");
+            document.getElementById("tabHistoryBtn").classList.toggle("active", tab === "history");
+            document.getElementById("historyActions").style.display = tab === "history" ? "block" : "none";
+            if (typeof window._lastRenderOrders === "function") window._lastRenderOrders();
         }
 
         function initCustomerApp() {
@@ -553,6 +702,9 @@
                 document.getElementById("welcomeText").innerText = `🙏 नमस्ते ${saved.name}! आपकी प्रोफ़ाइल सेव है।`;
                 document.getElementById("welcomeBanner").style.display = "flex";
             }
+
+            loadShopStatus();
+            setInterval(loadShopStatus, 10000);
 
             const activeOrderId = localStorage.getItem("kfd_active_order");
             if (activeOrderId) {
@@ -583,6 +735,12 @@
             }
         }
 
+        function setPaymentMode(mode, btn) {
+            selectedPaymentMode = mode;
+            document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
         function initPickerMap() {
             if (pickerMap) {
                 pickerMap.invalidateSize();
@@ -590,20 +748,17 @@
             }
             pickerMap = L.map("pickerMap").setView([pickedLat, pickedLng], 15);
             L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-                maxZoom: 20,
-                attribution: "© Google"
+                maxZoom: 20, attribution: "© Google"
             }).addTo(pickerMap);
 
             pickerMarker = L.marker([pickedLat, pickedLng], { draggable: true }).addTo(pickerMap);
             pickerMarker.on("dragend", function() {
                 const pos = pickerMarker.getLatLng();
-                pickedLat = pos.lat;
-                pickedLng = pos.lng;
+                pickedLat = pos.lat; pickedLng = pos.lng;
                 document.getElementById("coordText").innerText = `✅ लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
             });
             pickerMap.on("click", function(e) {
-                pickedLat = e.latlng.lat;
-                pickedLng = e.latlng.lng;
+                pickedLat = e.latlng.lat; pickedLng = e.latlng.lng;
                 pickerMarker.setLatLng([pickedLat, pickedLng]);
                 document.getElementById("coordText").innerText = `✅ लोकेशन सेट: ${pickedLat.toFixed(5)}, ${pickedLng.toFixed(5)}`;
             });
@@ -642,54 +797,42 @@
             );
         }
 
-        async function fbPut(path, data) {
-            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-            });
-        }
-        async function fbPatch(path, data) {
-            return fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data)
-            });
-        }
-        async function fbGet(path) {
-            const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-            return r.json();
-        }
-
         function openLiveTracking(orderId) {
             document.getElementById("trackCard").style.display = "block";
             if (!liveMap) {
                 liveMap = L.map("liveTrackMap").setView([BAYTU_LAT, BAYTU_LNG], 15);
                 L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-                    maxZoom: 20,
-                    attribution: "© Google"
+                    maxZoom: 20, attribution: "© Google"
                 }).addTo(liveMap);
             }
             setTimeout(() => liveMap.invalidateSize(), 150);
 
             if (trackInterval) clearInterval(trackInterval);
-            if (timerInterval) clearInterval(timerInterval);
 
             const poll = async () => {
                 const order = await fbGet(`orders/${orderId}`);
                 if (!order) return;
 
-                document.getElementById("trackStatusBadge").innerText = order.status || "ऑर्डर रिक्वेस्ट भेजी गई";
+                const status = order.status || "ऑर्डर रिक्वेस्ट भेजी गई";
+                if (lastCustStatus && lastCustStatus !== status) {
+                    if (status.includes("स्वीकार")) playBeepAndSpeak("Your order is accepted");
+                    else if (status.includes("तैयार")) playBeepAndSpeak("Your order is ready");
+                    else if (status.includes("निकल गया") || status.includes("रास्ते")) playBeepAndSpeak("Rider is on the way");
+                    else if (status.includes("अस्वीकृत")) playBeepAndSpeak("Sorry, cafe is busy right now");
+                }
+                lastCustStatus = status;
 
-                if (order.status && order.status.includes("अस्वीकृत")) {
+                document.getElementById("trackStatusBadge").innerText = status;
+
+                if (status.includes("अस्वीकृत")) {
                     document.getElementById("timerBox").innerHTML = "❌ क्षमा करें, अभी कैफे बंद या व्यस्त होने के कारण आपका ऑर्डर स्वीकार नहीं हो सका।";
-                } else if (order.status === "डिलीवर हो गया") {
+                } else if (status === "डिलीवर हो गया") {
                     document.getElementById("timerBox").innerHTML = "✅ आपका ऑर्डर डिलीवर हो गया है! धन्यवाद 🙏";
                 } else if (order.readyAt) {
                     const diff = Math.max(0, Math.floor((order.readyAt - Date.now()) / 1000));
                     const m = String(Math.floor(diff / 60)).padStart(2, "0");
                     const s = String(diff % 60).padStart(2, "0");
-                    document.getElementById("timerBox").innerHTML = `अनुमानित समय: <b id="countdownText">${diff > 0 ? `${m}:${s}` : "तैयार!"}</b> मिनट`;
+                    document.getElementById("timerBox").innerHTML = `अनुमानित समय: <b>${diff > 0 ? `${m}:${s}` : "तैयार!"}</b> मिनट`;
                 } else {
                     document.getElementById("timerBox").innerHTML = "⏳ कैफे से ऑर्डर स्वीकार होने का इंतज़ार है...";
                 }
@@ -705,9 +848,7 @@
                 if (order.riderLat && order.riderLng) {
                     const scootyIcon = L.divIcon({
                         html: '<div class="scooty-icon">🛵</div>',
-                        className: "",
-                        iconSize: [30, 30],
-                        iconAnchor: [15, 15]
+                        className: "", iconSize: [30, 30], iconAnchor: [15, 15]
                     });
                     if (!scootyPin) {
                         scootyPin = L.marker([order.riderLat, order.riderLng], { icon: scootyIcon }).addTo(liveMap).bindPopup("डिलीवरी बॉय");
@@ -736,8 +877,7 @@
             }
             riderMap = L.map("riderOverviewMap").setView([BAYTU_LAT, BAYTU_LNG], 14);
             L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-                maxZoom: 20,
-                attribution: "© Google"
+                maxZoom: 20, attribution: "© Google"
             }).addTo(riderMap);
             riderMarkerGroup = L.layerGroup().addTo(riderMap);
         }
@@ -745,78 +885,152 @@
         function focusOrderOnMap(lat, lng, name, address) {
             if (!riderMap) initRiderMap();
             riderMap.setView([lat, lng], 16);
+            const distKm = calcDistanceKm(BAYTU_LAT, BAYTU_LNG, lat, lng);
             document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
+            document.getElementById("riderDistNote").innerText = `📏 कैफे से दूरी: लगभग ${distKm} km`;
+            const gmapsBtn = document.getElementById("riderOpenGmapsBtn");
+            gmapsBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            gmapsBtn.style.display = "block";
             document.getElementById("riderOverviewMap").scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
         function startRiderDashboard() {
             initRiderMap();
+            loadShopStatus();
             const listDiv = document.getElementById("riderOrdersList");
-            const loadOrders = async () => {
-                const data = await fbGet("orders");
-                if (riderMarkerGroup) riderMarkerGroup.clearLayers();
 
-                if (!data) {
-                    listDiv.innerHTML = `<p style="text-align:center;color:#d6cbb8;">अभी कोई लाइव ऑर्डर नहीं है।</p>`;
-                    document.getElementById("riderGpsStatus").innerText = "कोई ऑर्डर नहीं।";
-                    return;
-                }
-                const entries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-                document.getElementById("riderGpsStatus").innerText = `कुल ऑर्डर: ${entries.length}`;
-
-                let latestLatLng = null;
-                entries.forEach(([id, o]) => {
-                    if (o.lat && o.lng && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत")) {
-                        L.marker([o.lat, o.lng])
-                            .addTo(riderMarkerGroup)
-                            .bindPopup(`<b>${o.name}</b><br>₹${o.total} (${o.status})<br>${o.address || ""}`);
-                        if (!latestLatLng) latestLatLng = [o.lat, o.lng, o.name, o.address || ""];
-                    }
+            let cachedEntries = [];
+            const renderList = () => {
+                const filtered = cachedEntries.filter(([id, o]) => {
+                    const st = o.status || "";
+                    const isDone = (st === "डिलीवर हो गया" || st.includes("अस्वीकृत"));
+                    return riderTab === "history" ? isDone : !isDone;
                 });
 
-                if (latestLatLng) {
-                    document.getElementById("riderMapNote").innerText = `📍 लेटेस्ट ऑर्डर: ${latestLatLng[2]} ${latestLatLng[3] ? "- " + latestLatLng[3] : ""}`;
+                if (filtered.length === 0) {
+                    listDiv.innerHTML = `<p style="text-align:center;color:#d6cbb8;">${riderTab === "history" ? "कोई पुराना ऑर्डर नहीं है।" : "अभी कोई नया / चालू ऑर्डर नहीं है।"}</p>`;
+                    return;
                 }
 
-                listDiv.innerHTML = entries.map(([id, o]) => {
+                listDiv.innerHTML = filtered.map(([id, o]) => {
                     const hasLoc = o.lat && o.lng;
-                    const navUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}` : "";
                     const safeName = (o.name || "").replace(/'/g, "");
                     const safeAddr = (o.address || "").replace(/'/g, "");
                     const isPending = (o.status || "").includes("रिक्वेस्ट");
+                    const distText = hasLoc ? ` (~${calcDistanceKm(BAYTU_LAT, BAYTU_LNG, o.lat, o.lng)} km)` : "";
                     return `
                     <div class="rider-order">
-                        <h4>${o.name} — ₹${o.total} <span style="float:right;color:#81c784;font-size:12px;">${o.status}</span></h4>
-                        <p><b>प्रकार:</b> ${o.orderType}</p>
-                        ${o.phone ? `<p><b>मोबाइल:</b> <a href="tel:${o.phone}" style="color:#ffd700;">${o.phone}</a></p>` : ""}
+                        <h4>${o.name} — ₹${o.total} <span class="pay-pill">${o.paymentMode || "Cash"}</span></h4>
+                        <p><b>स्टेटस:</b> <span style="color:#81c784;">${o.status}</span></p>
+                        <p><b>प्रकार:</b> ${o.orderType}${distText}</p>
+                        ${o.phone ? `<p><b>मोबाइल:</b> ${o.phone}</p>` : ""}
                         ${o.address ? `<p><b>पता:</b> ${o.address}</p>` : ""}
+                        ${o.note ? `<p><b>निर्देश:</b> ${o.note}</p>` : ""}
                         <p><b>आइटम:</b> ${o.itemsText}</p>
+
+                        ${isPending ? `
+                            <div class="accept-row">
+                                <button class="btn-done" onclick="acceptOrder('${id}', 10)">✅ 10 min</button>
+                                <button class="btn-done" onclick="acceptOrder('${id}', 20)">✅ 20 min</button>
+                                <button class="btn-done" onclick="acceptOrder('${id}', 30)">✅ 30 min</button>
+                            </div>
+                        ` : ""}
+
                         <div class="rider-btns">
-                            ${isPending ? `
-                                <button class="btn-done" onclick="acceptOrder('${id}')">✅ स्वीकार करें</button>
-                                <button class="btn-reject" onclick="rejectOrder('${id}')">❌ व्यस्त / बंद</button>
-                            ` : ""}
+                            ${isPending ? `<button class="btn-reject" onclick="rejectOrder('${id}')">❌ व्यस्त / बंद</button>` : ""}
                             ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 लोकेशन देखें</button>` : ""}
-                            <button class="btn-ready" onclick="markReadyAndNavigate('${id}', '${navUrl}')">✅ तैयार (Direction)</button>
-                            <button class="btn-live" onclick="startLiveDelivery('${id}')">🛵 लाइव चलें</button>
-                            <button class="btn-done" onclick="finishDelivery('${id}')">🏁 डिलीवर</button>
+                            ${o.phone ? `<a class="btn-call" href="tel:${o.phone}">📞 Call</a>` : ""}
+                            ${o.phone ? `<a class="btn-wa" href="https://wa.me/91${o.phone.replace(/\D/g,'').slice(-10)}" target="_blank">💬 WhatsApp</a>` : ""}
+                            ${!isPending && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत") ? `
+                                <button class="btn-ready" onclick="updateOrderStatus('${id}', 'ऑर्डर तैयार')">✅ तैयार</button>
+                                <button class="btn-live" onclick="startLiveDelivery('${id}')">🛵 लाइव चलें</button>
+                                <button class="btn-done" onclick="finishDelivery('${id}')">🏁 डिलीवर</button>
+                            ` : ""}
                         </div>
                     </div>
                 `;
                 }).join("");
             };
+            window._lastRenderOrders = renderList;
+
+            const loadOrders = async () => {
+                const data = await fbGet("orders");
+                if (riderMarkerGroup) riderMarkerGroup.clearLayers();
+
+                if (!data) {
+                    cachedEntries = [];
+                    document.getElementById("riderGpsStatus").innerText = "कोई ऑर्डर नहीं।";
+                    document.getElementById("todayOrdersCount").innerText = "0";
+                    document.getElementById("todaySalesTotal").innerText = "₹0";
+                    renderList();
+                    return;
+                }
+
+                cachedEntries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+                // New order beep + voice alert
+                let hasNewOrder = false;
+                cachedEntries.forEach(([id, o]) => {
+                    if (!knownOrderIds.has(id)) {
+                        knownOrderIds.add(id);
+                        if (!firstOrdersLoad && (o.status || "").includes("रिक्वेस्ट")) {
+                            hasNewOrder = true;
+                        }
+                    }
+                });
+                firstOrdersLoad = false;
+                if (hasNewOrder) {
+                    playBeepAndSpeak("New order received, Krishna Food Darbar");
+                }
+
+                // Daily summary
+                const todayStart = new Date();
+                todayStart.setHours(0, 0, 0, 0);
+                let todayCount = 0;
+                let todaySales = 0;
+                cachedEntries.forEach(([id, o]) => {
+                    if ((o.createdAt || 0) >= todayStart.getTime() && !(o.status || "").includes("अस्वीकृत")) {
+                        todayCount++;
+                        todaySales += Number(o.total || 0);
+                    }
+                    if (o.lat && o.lng && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत")) {
+                        L.marker([o.lat, o.lng])
+                            .addTo(riderMarkerGroup)
+                            .bindPopup(`<b>${o.name}</b><br>₹${o.total} (${o.status})<br>${o.address || ""}`);
+                    }
+                });
+                document.getElementById("todayOrdersCount").innerText = todayCount;
+                document.getElementById("todaySalesTotal").innerText = `₹${todaySales}`;
+                document.getElementById("riderGpsStatus").innerText = `कुल ऑर्डर: ${cachedEntries.length}`;
+
+                renderList();
+            };
+
             loadOrders();
             setInterval(loadOrders, 5000);
+        }
+
+        async function clearOldOrders() {
+            if (!confirm("क्या आप पूरे हो चुके और अस्वीकृत पुराने ऑर्डर डिलीट करना चाहते हैं?")) return;
+            const data = await fbGet("orders");
+            if (!data) return;
+            for (const [id, o] of Object.entries(data)) {
+                const st = o.status || "";
+                if (st === "डिलीवर हो गया" || st.includes("अस्वीकृत")) {
+                    await fbDelete(`orders/${id}`);
+                }
+            }
+            alert("✅ पुराने ऑर्डर साफ़ कर दिए गए।");
         }
 
         async function updateOrderStatus(id, status) {
             await fbPatch(`orders/${id}`, { status });
         }
 
-        async function acceptOrder(id) {
+        async function acceptOrder(id, mins) {
             await fbPatch(`orders/${id}`, {
-                status: "ऑर्डर स्वीकार हुआ (बन रहा है)",
-                readyAt: Date.now() + 10 * 60 * 1000
+                status: `ऑर्डर स्वीकार हुआ (${mins} मिनट में तैयार)`,
+                readyAt: Date.now() + mins * 60 * 1000
             });
         }
 
@@ -825,13 +1039,6 @@
                 status: "ऑर्डर अस्वीकृत (कैफे बंद/व्यस्त)",
                 readyAt: null
             });
-        }
-
-        async function markReadyAndNavigate(id, navUrl) {
-            await fbPatch(`orders/${id}`, { status: "ऑर्डर तैयार" });
-            if (navUrl) {
-                window.open(navUrl, "_blank");
-            }
         }
 
         function startLiveDelivery(id) {
@@ -1105,6 +1312,11 @@
         }
 
         async function sendWhatsApp() {
+            if (!isShopOpen) {
+                alert("🔴 क्षमा करें, अभी कृष्णा फूड दरबार बंद है। कृपया कुछ समय बाद ऑर्डर करें।");
+                return;
+            }
+
             const name = document.getElementById("custName").value.trim();
             const phone = document.getElementById("custPhone").value.trim();
             const table = document.getElementById("tableNo").value.trim();
@@ -1154,6 +1366,7 @@
                 name,
                 phone: phone || "",
                 orderType: selectedOrderType,
+                paymentMode: selectedOrderType === "होम डिलीवरी" ? selectedPaymentMode : "Counter",
                 table: table || "",
                 address: address || "",
                 note: note || "",
@@ -1181,6 +1394,7 @@
             orderText += `*नाम:* ${name}\n`;
             if (selectedOrderType === "होम डिलीवरी") {
                 orderText += `*मोबाइल:* ${phone}\n`;
+                orderText += `*पेमेंट:* ${selectedPaymentMode}\n`;
                 orderText += `*पूरा पता:* ${address}\n`;
                 orderText += `*Google Map लोकेशन:* https://www.google.com/maps?q=${pickedLat},${pickedLng}\n`;
             } else if (table) {
@@ -1189,6 +1403,9 @@
             if (note) orderText += `*खास निर्देश:* ${note}\n`;
             orderText += `\n*Order Details:*\n` + itemList.map(i => `• ${i}`).join("\n");
             orderText += `\n\n*Total Bill: ₹${total}*`;
+            if (selectedOrderType === "होम डिलीवरी") {
+                orderText += `\n_(नोट: 2 km से ज़्यादा दूरी होने पर अतिरिक्त डिलीवरी चार्ज लग सकते हैं)_`;
+            }
 
             window.open(`https://wa.me/${CAFE_WHATSAPP}?text=${encodeURIComponent(orderText)}`, "_blank");
         }
