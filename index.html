@@ -1532,7 +1532,7 @@
         }
         function closeBillModal() { document.getElementById("billModal").classList.remove("active"); }
 
-        // Rider Map & OSRM Real Road Route
+        // Rider Map & Dual-Server Real Road Routing (Bike/Scooty + Car backup)
         function initRiderMap() {
             if (riderMap) { riderMap.invalidateSize(); return; }
             riderMap = L.map("riderOverviewMap").setView([CAFE_LAT, CAFE_LNG], 15);
@@ -1552,25 +1552,44 @@
             badge.innerText = "🛣️ सही गली / सड़क वाला रास्ता खोजा जा रहा है...";
             document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
 
-            try {
-                const url = `https://router.project-osrm.org/route/v1/driving/${CAFE_LNG},${CAFE_LAT};${lng},${lat}?overview=full&geometries=geojson`;
-                const res = await fetch(url);
-                const json = await res.json();
-                if (json.routes && json.routes.length > 0) {
-                    const route = json.routes[0];
-                    const latlngs = route.geometry.coordinates.map(c => [c[1], c[0]]);
-                    const roadKm = (route.distance / 1000).toFixed(2);
-                    const estMins = Math.max(1, Math.round(route.duration / 60));
+            const urls = [
+                `https://routing.openstreetmap.de/routed-bike/route/v1/driving/${CAFE_LNG},${CAFE_LAT};${lng},${lat}?overview=full&geometries=geojson`,
+                `https://router.project-osrm.org/route/v1/driving/${CAFE_LNG},${CAFE_LAT};${lng},${lat}?overview=full&geometries=geojson`
+            ];
 
-                    riderRouteOutline = L.polyline(latlngs, { color: "#ffffff", weight: 9, opacity: 0.85, lineJoin: "round" }).addTo(riderMap);
-                    riderRouteLine = L.polyline(latlngs, { color: "#2962ff", weight: 5, opacity: 1, lineJoin: "round" }).addTo(riderMap);
-                    riderMap.fitBounds(riderRouteLine.getBounds(), { padding: [35, 35] });
-                    badge.innerText = `🛵 ${estMins} min • 📏 ${roadKm} km (सड़क का रास्ता)`;
-                } else throw new Error("No route");
-            } catch (e) {
-                riderRouteLine = L.polyline([[CAFE_LAT, CAFE_LNG], [lat, lng]], { color: "#2962ff", weight: 5, opacity: 0.9, dashArray: "8, 6" }).addTo(riderMap);
+            let routeData = null;
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url);
+                    if (!res.ok) continue;
+                    const json = await res.json();
+                    if (json.routes && json.routes.length > 0) {
+                        routeData = json.routes[0];
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            if (routeData) {
+                const latlngs = routeData.geometry.coordinates.map(c => [c[1], c[0]]);
+                const roadKm = (routeData.distance / 1000).toFixed(2);
+                const estMins = Math.max(1, Math.round(routeData.duration / 60));
+
+                riderRouteOutline = L.polyline(latlngs, {
+                    color: "#ffffff", weight: 9, opacity: 0.9, lineJoin: "round", lineCap: "round"
+                }).addTo(riderMap);
+                riderRouteLine = L.polyline(latlngs, {
+                    color: "#2962ff", weight: 5, opacity: 1, lineJoin: "round", lineCap: "round"
+                }).addTo(riderMap);
+
                 riderMap.fitBounds(riderRouteLine.getBounds(), { padding: [35, 35] });
-                badge.innerText = `📏 सीधी दूरी: ~${calcDistanceKm(CAFE_LAT, CAFE_LNG, lat, lng)} km`;
+                badge.innerText = `🛵 ${estMins} min • 📏 ${roadKm} km (सड़क का रास्ता)`;
+            } else {
+                riderRouteLine = L.polyline([[CAFE_LAT, CAFE_LNG], [lat, lng]], {
+                    color: "#2962ff", weight: 5, opacity: 0.9, dashArray: "8, 6"
+                }).addTo(riderMap);
+                riderMap.fitBounds(riderRouteLine.getBounds(), { padding: [35, 35] });
+                badge.innerText = `⚠️ सड़क रूट लोड नहीं हुआ — सीधी दूरी: ~${calcDistanceKm(CAFE_LAT, CAFE_LNG, lat, lng)} km`;
             }
 
             const copyBtn = document.getElementById("riderCopyLocBtn");
