@@ -362,7 +362,7 @@
             <div id="riderOverviewMap"></div>
             <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ मैप पर दिखेगी</div>
             <div id="riderDistNote" class="coord-note" style="color:#ffd700; font-weight:bold;"></div>
-            <a id="riderOpenGmapsBtn" href="#" target="_blank" class="gmaps-open-btn" style="display:none;">🗺️ Google Maps में खोलें (Direction & km)</a>
+            <a id="riderOpenGmapsBtn" href="#" class="gmaps-open-btn" style="display:none;">🗺️ Google Maps में खोलें (Direction & km)</a>
         </div>
 
         <div class="rider-tabs">
@@ -530,7 +530,6 @@
         const urlParams = new URLSearchParams(window.location.search);
         const isRider = urlParams.get("rider") === "1";
 
-        // Distance formula (Haversine) in km
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
             const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -542,7 +541,6 @@
             return (R * c).toFixed(2);
         }
 
-        // Beep + Voice alert helper
         function playBeepAndSpeak(text) {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -889,7 +887,15 @@
             document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
             document.getElementById("riderDistNote").innerText = `📏 कैफे से दूरी: लगभग ${distKm} km`;
             const gmapsBtn = document.getElementById("riderOpenGmapsBtn");
-            gmapsBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            gmapsBtn.removeAttribute("target");
+            gmapsBtn.href = `google.navigation:q=${lat},${lng}`;
+            gmapsBtn.onclick = function(e) {
+                e.preventDefault();
+                window.location.href = `google.navigation:q=${lat},${lng}`;
+                setTimeout(() => {
+                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank");
+                }, 800);
+            };
             gmapsBtn.style.display = "block";
             document.getElementById("riderOverviewMap").scrollIntoView({ behavior: "smooth", block: "center" });
         }
@@ -968,7 +974,6 @@
 
                 cachedEntries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
 
-                // New order beep + voice alert
                 let hasNewOrder = false;
                 cachedEntries.forEach(([id, o]) => {
                     if (!knownOrderIds.has(id)) {
@@ -983,7 +988,6 @@
                     playBeepAndSpeak("New order received, Krishna Food Darbar");
                 }
 
-                // Daily summary
                 const todayStart = new Date();
                 todayStart.setHours(0, 0, 0, 0);
                 let todayCount = 0;
