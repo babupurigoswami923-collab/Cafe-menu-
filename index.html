@@ -101,14 +101,14 @@
             padding: 9px; border-radius: 8px; font-size: 13px; font-weight: bold;
             cursor: pointer; margin-bottom: 8px;
         }
-        .gmaps-open-btn {
-            display: block; width: 100%; background: #1b5e20; color: #fff;
-            border: 1px solid #4caf50; padding: 11px; border-radius: 8px;
-            font-size: 13.5px; font-weight: bold; cursor: pointer;
-            text-align: center; text-decoration: none; margin-top: 8px;
+        .copy-loc-btn {
+            display: none; width: 100%; background: #2c241d; color: #ffd700;
+            border: 1px solid #d4af37; padding: 10px; border-radius: 8px;
+            font-size: 13px; font-weight: bold; cursor: pointer;
+            text-align: center; margin-top: 8px;
         }
         #pickerMap, #riderOverviewMap {
-            width: 100%; height: 220px; border-radius: 8px;
+            width: 100%; height: 240px; border-radius: 8px;
             z-index: 1; border: 1px solid #5c4623;
         }
         .coord-note {
@@ -362,7 +362,7 @@
             <div id="riderOverviewMap"></div>
             <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ मैप पर दिखेगी</div>
             <div id="riderDistNote" class="coord-note" style="color:#ffd700; font-weight:bold;"></div>
-            <a id="riderOpenGmapsBtn" href="#" class="gmaps-open-btn" style="display:none;">🗺️ Google Maps में खोलें (Direction & km)</a>
+            <button type="button" id="riderCopyLocBtn" class="copy-loc-btn">📋 लोकेशन कोऑर्डिनेट कॉपी करें</button>
         </div>
 
         <div class="rider-tabs">
@@ -522,6 +522,7 @@
 
         let riderMap = null;
         let riderMarkerGroup = null;
+        let riderRouteLine = null;
         let riderTab = "active";
         let knownOrderIds = new Set();
         let firstOrdersLoad = true;
@@ -882,18 +883,39 @@
 
         function focusOrderOnMap(lat, lng, name, address) {
             if (!riderMap) initRiderMap();
-            riderMap.setView([lat, lng], 16);
+
+            if (riderRouteLine) {
+                riderMap.removeLayer(riderRouteLine);
+                riderRouteLine = null;
+            }
+
+            // Blue route line from Cafe (Baytu) to Customer
+            riderRouteLine = L.polyline(
+                [[BAYTU_LAT, BAYTU_LNG], [lat, lng]],
+                { color: "#2196f3", weight: 5, opacity: 0.9, dashArray: "8, 6" }
+            ).addTo(riderMap);
+
+            // Auto zoom to fit both Cafe & Customer
+            const bounds = L.latLngBounds([[BAYTU_LAT, BAYTU_LNG], [lat, lng]]);
+            riderMap.fitBounds(bounds, { padding: [35, 35] });
+
             const distKm = calcDistanceKm(BAYTU_LAT, BAYTU_LNG, lat, lng);
             document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
             document.getElementById("riderDistNote").innerText = `📏 कैफे से दूरी: लगभग ${distKm} km`;
-            const gmapsBtn = document.getElementById("riderOpenGmapsBtn");
-            gmapsBtn.removeAttribute("target");
-            gmapsBtn.href = `geo:${lat},${lng}?q=${lat},${lng}`;
-            gmapsBtn.onclick = function(e) {
-                e.preventDefault();
-                window.location.href = `intent://maps.google.com/maps?daddr=${lat},${lng}&directionsmode=driving#Intent;scheme=https;package=com.google.android.apps.maps;end`;
+
+            const copyBtn = document.getElementById("riderCopyLocBtn");
+            copyBtn.style.display = "block";
+            copyBtn.onclick = function() {
+                const coords = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(coords).then(() => {
+                        alert(`✅ कोऑर्डिनेट कॉपी हो गए:\n${coords}\nअब Google Maps में पेस्ट कर सकते हैं।`);
+                    });
+                } else {
+                    prompt("यहाँ से कॉपी करें:", coords);
+                }
             };
-            gmapsBtn.style.display = "block";
+
             document.getElementById("riderOverviewMap").scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
@@ -941,7 +963,7 @@
 
                         <div class="rider-btns">
                             ${isPending ? `<button class="btn-reject" onclick="rejectOrder('${id}')">❌ व्यस्त / बंद</button>` : ""}
-                            ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 लोकेशन देखें</button>` : ""}
+                            ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 रूट / लोकेशन देखें</button>` : ""}
                             ${o.phone ? `<a class="btn-call" href="tel:${o.phone}">📞 Call</a>` : ""}
                             ${o.phone ? `<a class="btn-wa" href="https://wa.me/91${o.phone.replace(/\D/g,'').slice(-10)}" target="_blank">💬 WhatsApp</a>` : ""}
                             ${!isPending && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत") ? `
@@ -959,6 +981,11 @@
             const loadOrders = async () => {
                 const data = await fbGet("orders");
                 if (riderMarkerGroup) riderMarkerGroup.clearLayers();
+
+                // Always show Cafe marker on Rider Map
+                L.circleMarker([BAYTU_LAT, BAYTU_LNG], {
+                    radius: 8, color: "#ffd700", fillColor: "#d4af37", fillOpacity: 1
+                }).addTo(riderMarkerGroup).bindPopup("<b>कृष्णा फूड दरबार (Cafe)</b>");
 
                 if (!data) {
                     cachedEntries = [];
