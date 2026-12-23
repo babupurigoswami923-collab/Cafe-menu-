@@ -108,11 +108,23 @@
             text-align: center; margin-top: 8px;
         }
         #pickerMap, #riderOverviewMap {
-            width: 100%; height: 240px; border-radius: 8px;
+            width: 100%; height: 260px; border-radius: 8px;
             z-index: 1; border: 1px solid #5c4623;
         }
         .coord-note {
-            font-size: 11.5px; color: #81c784; margin-top: 6px; text-align: center;
+            font-size: 12px; color: #81c784; margin-top: 6px; text-align: center;
+        }
+        .route-badge {
+            display: none;
+            background: #1a237e;
+            border: 1.5px solid #64b5f6;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 8px;
         }
 
         /* Live Tracking Card */
@@ -135,7 +147,7 @@
         }
         .timer-box b { color: #ffd700; font-size: 16px; }
         #liveTrackMap {
-            width: 100%; height: 240px; border-radius: 10px;
+            width: 100%; height: 250px; border-radius: 10px;
             border: 1px solid #5c4623; z-index: 1;
         }
 
@@ -344,7 +356,7 @@
         <div class="customer-form">
             <div class="rider-top-row">
                 <button id="shopToggleBtn" class="status-toggle-btn open" onclick="toggleShopStatus()">🟢 दुकान खुली है</button>
-                <button class="settings-btn" onclick="openPinSettings()">⚙️ PIN बदलें</button>
+                <button class="settings-btn" onclick="openPinSettings()">⚙️ सेटिंग्स</button>
             </div>
 
             <div class="daily-summary">
@@ -360,9 +372,9 @@
 
             <p id="riderGpsStatus" style="margin:0 0 8px 0; font-size:12px; color:#81c784;">लाइव ऑर्डर लोड हो रहे हैं...</p>
             <div id="riderOverviewMap"></div>
-            <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ मैप पर दिखेगी</div>
-            <div id="riderDistNote" class="coord-note" style="color:#ffd700; font-weight:bold;"></div>
-            <button type="button" id="riderCopyLocBtn" class="copy-loc-btn">📋 लोकेशन कोऑर्डिनेट कॉपी करें</button>
+            <div id="riderRouteBadge" class="route-badge"></div>
+            <div class="coord-note" id="riderMapNote">नया ऑर्डर आते ही उसकी लोकेशन यहाँ सैटेलाइट मैप पर दिखेगी</div>
+            <button type="button" id="riderCopyLocBtn" class="copy-loc-btn">📋 ग्राहक के कोऑर्डिनेट कॉपी करें</button>
         </div>
 
         <div class="rider-tabs">
@@ -486,28 +498,35 @@
         </div>
     </div>
 
-    <!-- PIN Settings Modal -->
+    <!-- Settings Modal (PIN + Cafe Location) -->
     <div class="modal-overlay" id="pinSettingsModal" onclick="closePinSettings()">
         <div class="modal-card" onclick="event.stopPropagation()" style="padding:20px;">
             <button class="modal-close" onclick="closePinSettings()">&times;</button>
-            <h2 style="margin:0 0 8px 0; color:#ffd700; font-size:19px;">⚙️ Rider PIN बदलें</h2>
-            <p style="font-size:12.5px; color:#d6cbb8; margin:0 0 12px 0;">नया 4-अंकों का PIN डालें और सेव करें:</p>
+            <h2 style="margin:0 0 10px 0; color:#ffd700; font-size:19px;">⚙️ सेटिंग्स (PIN & Cafe GPS)</h2>
+            
+            <p style="font-size:12.5px; color:#d6cbb8; margin:0 0 6px 0;"><b>1. नया 4-अंकों का Rider PIN बदलें:</b></p>
             <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नया 4-अंक PIN"
-                style="width:100%; padding:11px; font-size:18px; letter-spacing:5px; text-align:center; background:#12100e; color:#ffd700; border:1px solid #5c4623; border-radius:8px; margin-bottom:12px;">
-            <button class="pin-submit-btn" onclick="saveNewRiderPin()">PIN सेव करें</button>
+                style="width:100%; padding:10px; font-size:18px; letter-spacing:5px; text-align:center; background:#12100e; color:#ffd700; border:1px solid #5c4623; border-radius:8px; margin-bottom:10px;">
+            <button class="pin-submit-btn" onclick="saveNewRiderPin()" style="margin-bottom:16px;">PIN सेव करें</button>
+
+            <hr style="border:0; border-top:1px solid #5c4623; margin:10px 0;">
+            <p style="font-size:12.5px; color:#d6cbb8; margin:0 0 8px 0;"><b>2. कैफे की सही लोकेशन सेट करें:</b><br>(कैफे पर खड़े होकर एक बार दबाएं)</p>
+            <button class="gps-btn" onclick="saveCafeLocationFromGPS()">📍 अभी मेरी लोकेशन को Cafe सेट करें</button>
+            <div id="cafeCoordStatus" style="font-size:11px; color:#81c784; margin-top:4px;"></div>
         </div>
     </div>
 
     <script>
         const CAFE_WHATSAPP = "919610752901";
         const FIREBASE_DB_URL = "https://krishna-food-darbar-default-rtdb.asia-southeast1.firebasedatabase.app";
-        const BAYTU_LAT = 25.8856;
-        const BAYTU_LNG = 71.7712;
+        // Default Cafe Location (Baytu) - updates automatically when saved from Settings
+        let CAFE_LAT = 25.8856;
+        let CAFE_LNG = 71.7712;
 
         let selectedOrderType = "यहीं बैठकर खाना";
         let selectedPaymentMode = "Cash on Delivery";
-        let pickedLat = BAYTU_LAT;
-        let pickedLng = BAYTU_LNG;
+        let pickedLat = CAFE_LAT;
+        let pickedLng = CAFE_LNG;
         let pickerMap = null;
         let pickerMarker = null;
         let gpsPickerWatch = null;
@@ -523,6 +542,7 @@
         let riderMap = null;
         let riderMarkerGroup = null;
         let riderRouteLine = null;
+        let riderRouteOutline = null;
         let riderTab = "active";
         let knownOrderIds = new Set();
         let firstOrdersLoad = true;
@@ -592,11 +612,40 @@
             return fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: "DELETE" });
         }
 
+        async function loadCafeCoords() {
+            try {
+                const loc = await fbGet("settings/cafeLocation");
+                if (loc && loc.lat && loc.lng) {
+                    CAFE_LAT = loc.lat;
+                    CAFE_LNG = loc.lng;
+                }
+            } catch (e) {}
+        }
+
+        function saveCafeLocationFromGPS() {
+            if (!navigator.geolocation) {
+                alert("फोन में GPS सपोर्ट नहीं है।");
+                return;
+            }
+            document.getElementById("cafeCoordStatus").innerText = "सही GPS लोकेशन खोजी जा रही है...";
+            navigator.geolocation.getCurrentPosition(
+                async pos => {
+                    CAFE_LAT = pos.coords.latitude;
+                    CAFE_LNG = pos.coords.longitude;
+                    await fbPut("settings/cafeLocation", { lat: CAFE_LAT, lng: CAFE_LNG });
+                    document.getElementById("cafeCoordStatus").innerText = `✅ कैफे लोकेशन सेव: ${CAFE_LAT.toFixed(5)}, ${CAFE_LNG.toFixed(5)}`;
+                    alert("✅ कैफे की असली लोकेशन हमेशा के लिए सेव हो गई!");
+                },
+                () => alert("GPS ऑन करके दोबारा प्रयास करें।"),
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+            );
+        }
+
         if (isRider) {
             document.getElementById("customerApp").style.display = "none";
-            initRiderPinGate();
+            loadCafeCoords().then(initRiderPinGate);
         } else {
-            initCustomerApp();
+            loadCafeCoords().then(initCustomerApp);
         }
 
         async function initRiderPinGate() {
@@ -630,6 +679,7 @@
 
         function openPinSettings() {
             document.getElementById("newPinInput").value = "";
+            document.getElementById("cafeCoordStatus").innerText = `अभी सेट: ${CAFE_LAT.toFixed(5)}, ${CAFE_LNG.toFixed(5)}`;
             document.getElementById("pinSettingsModal").classList.add("active");
         }
         function closePinSettings() {
@@ -644,7 +694,6 @@
             try {
                 await fbPut("settings/riderPin", np);
                 currentRiderPin = np;
-                closePinSettings();
                 alert("✅ नया Rider PIN सेव हो गया: " + np);
             } catch (e) {
                 alert("PIN सेव करने में एरर आया।");
@@ -745,8 +794,11 @@
                 pickerMap.invalidateSize();
                 return;
             }
-            pickerMap = L.map("pickerMap").setView([pickedLat, pickedLng], 15);
-            L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+            pickedLat = CAFE_LAT;
+            pickedLng = CAFE_LNG;
+            pickerMap = L.map("pickerMap").setView([pickedLat, pickedLng], 16);
+            // Hybrid Satellite + Street Labels (like Google Maps screenshot)
+            L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
                 maxZoom: 20, attribution: "© Google"
             }).addTo(pickerMap);
 
@@ -799,8 +851,8 @@
         function openLiveTracking(orderId) {
             document.getElementById("trackCard").style.display = "block";
             if (!liveMap) {
-                liveMap = L.map("liveTrackMap").setView([BAYTU_LAT, BAYTU_LNG], 15);
-                L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+                liveMap = L.map("liveTrackMap").setView([CAFE_LAT, CAFE_LNG], 16);
+                L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
                     maxZoom: 20, attribution: "© Google"
                 }).addTo(liveMap);
             }
@@ -851,12 +903,12 @@
                     });
                     if (!scootyPin) {
                         scootyPin = L.marker([order.riderLat, order.riderLng], { icon: scootyIcon }).addTo(liveMap).bindPopup("डिलीवरी बॉय");
-                        liveMap.setView([order.riderLat, order.riderLng], 15);
+                        liveMap.setView([order.riderLat, order.riderLng], 16);
                     } else {
                         scootyPin.setLatLng([order.riderLat, order.riderLng]);
                     }
                 } else if (order.lat && order.lng) {
-                    liveMap.setView([order.lat, order.lng], 15);
+                    liveMap.setView([order.lat, order.lng], 16);
                 }
             };
             poll();
@@ -874,34 +926,60 @@
                 riderMap.invalidateSize();
                 return;
             }
-            riderMap = L.map("riderOverviewMap").setView([BAYTU_LAT, BAYTU_LNG], 14);
-            L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+            riderMap = L.map("riderOverviewMap").setView([CAFE_LAT, CAFE_LNG], 15);
+            // Hybrid Satellite + Road Labels (just like your screenshot)
+            L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
                 maxZoom: 20, attribution: "© Google"
             }).addTo(riderMap);
             riderMarkerGroup = L.layerGroup().addTo(riderMap);
         }
 
-        function focusOrderOnMap(lat, lng, name, address) {
+        async function focusOrderOnMap(lat, lng, name, address) {
             if (!riderMap) initRiderMap();
 
-            if (riderRouteLine) {
-                riderMap.removeLayer(riderRouteLine);
-                riderRouteLine = null;
-            }
+            if (riderRouteLine) { riderMap.removeLayer(riderRouteLine); riderRouteLine = null; }
+            if (riderRouteOutline) { riderMap.removeLayer(riderRouteOutline); riderRouteOutline = null; }
 
-            // Blue route line from Cafe (Baytu) to Customer
-            riderRouteLine = L.polyline(
-                [[BAYTU_LAT, BAYTU_LNG], [lat, lng]],
-                { color: "#2196f3", weight: 5, opacity: 0.9, dashArray: "8, 6" }
-            ).addTo(riderMap);
+            const badge = document.getElementById("riderRouteBadge");
+            badge.style.display = "block";
+            badge.innerText = "🛣️ सही गली / सड़क वाला रास्ता खोजा जा रहा है...";
 
-            // Auto zoom to fit both Cafe & Customer
-            const bounds = L.latLngBounds([[BAYTU_LAT, BAYTU_LNG], [lat, lng]]);
-            riderMap.fitBounds(bounds, { padding: [35, 35] });
-
-            const distKm = calcDistanceKm(BAYTU_LAT, BAYTU_LNG, lat, lng);
             document.getElementById("riderMapNote").innerText = `📍 ${name}: ${address || "लोकेशन मैप पर पिन की गई है"}`;
-            document.getElementById("riderDistNote").innerText = `📏 कैफे से दूरी: लगभग ${distKm} km`;
+
+            try {
+                // OSRM Real Road-by-Road Routing API (Free)
+                const url = `https://router.project-osrm.org/route/v1/driving/${CAFE_LNG},${CAFE_LAT};${lng},${lat}?overview=full&geometries=geojson`;
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if (json.routes && json.routes.length > 0) {
+                    const route = json.routes[0];
+                    const latlngs = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                    const roadKm = (route.distance / 1000).toFixed(2);
+                    const estMins = Math.max(1, Math.round(route.duration / 60));
+
+                    // White outer glow + dark blue inner route (Google Maps style)
+                    riderRouteOutline = L.polyline(latlngs, {
+                        color: "#ffffff", weight: 9, opacity: 0.85, lineJoin: "round"
+                    }).addTo(riderMap);
+                    riderRouteLine = L.polyline(latlngs, {
+                        color: "#2962ff", weight: 5, opacity: 1, lineJoin: "round"
+                    }).addTo(riderMap);
+
+                    riderMap.fitBounds(riderRouteLine.getBounds(), { padding: [35, 35] });
+                    badge.innerText = `🛵 ${estMins} min • 📏 ${roadKm} km (सड़क का रास्ता)`;
+                } else {
+                    throw new Error("No route found");
+                }
+            } catch (e) {
+                // Fallback straight line if routing server fails
+                riderRouteLine = L.polyline([[CAFE_LAT, CAFE_LNG], [lat, lng]], {
+                    color: "#2962ff", weight: 5, opacity: 0.9, dashArray: "8, 6"
+                }).addTo(riderMap);
+                riderMap.fitBounds(riderRouteLine.getBounds(), { padding: [35, 35] });
+                const distKm = calcDistanceKm(CAFE_LAT, CAFE_LNG, lat, lng);
+                badge.innerText = `📏 सीधी दूरी: ~${distKm} km`;
+            }
 
             const copyBtn = document.getElementById("riderCopyLocBtn");
             copyBtn.style.display = "block";
@@ -942,7 +1020,7 @@
                     const safeName = (o.name || "").replace(/'/g, "");
                     const safeAddr = (o.address || "").replace(/'/g, "");
                     const isPending = (o.status || "").includes("रिक्वेस्ट");
-                    const distText = hasLoc ? ` (~${calcDistanceKm(BAYTU_LAT, BAYTU_LNG, o.lat, o.lng)} km)` : "";
+                    const distText = hasLoc ? ` (~${calcDistanceKm(CAFE_LAT, CAFE_LNG, o.lat, o.lng)} km)` : "";
                     return `
                     <div class="rider-order">
                         <h4>${o.name} — ₹${o.total} <span class="pay-pill">${o.paymentMode || "Cash"}</span></h4>
@@ -963,7 +1041,7 @@
 
                         <div class="rider-btns">
                             ${isPending ? `<button class="btn-reject" onclick="rejectOrder('${id}')">❌ व्यस्त / बंद</button>` : ""}
-                            ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">📍 रूट / लोकेशन देखें</button>` : ""}
+                            ${hasLoc ? `<button class="btn-map" onclick="focusOrderOnMap(${o.lat}, ${o.lng}, '${safeName}', '${safeAddr}')">🛣️ रास्ता देखें</button>` : ""}
                             ${o.phone ? `<a class="btn-call" href="tel:${o.phone}">📞 Call</a>` : ""}
                             ${o.phone ? `<a class="btn-wa" href="https://wa.me/91${o.phone.replace(/\D/g,'').slice(-10)}" target="_blank">💬 WhatsApp</a>` : ""}
                             ${!isPending && o.status !== "डिलीवर हो गया" && !(o.status || "").includes("अस्वीकृत") ? `
@@ -982,9 +1060,8 @@
                 const data = await fbGet("orders");
                 if (riderMarkerGroup) riderMarkerGroup.clearLayers();
 
-                // Always show Cafe marker on Rider Map
-                L.circleMarker([BAYTU_LAT, BAYTU_LNG], {
-                    radius: 8, color: "#ffd700", fillColor: "#d4af37", fillOpacity: 1
+                L.circleMarker([CAFE_LAT, CAFE_LNG], {
+                    radius: 8, color: "#ffd700", fillColor: "#d32f2f", fillOpacity: 1
                 }).addTo(riderMarkerGroup).bindPopup("<b>कृष्णा फूड दरबार (Cafe)</b>");
 
                 if (!data) {
